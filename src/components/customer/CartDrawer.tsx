@@ -17,6 +17,8 @@ interface CartDrawerProps {
   tableLabel: string;
   promos: PromoItem[];
   settings: OutletSettings;
+  submitting?: boolean;
+  orderError?: string | null;
   onClose: () => void;
   onUpdateQty: (cartKey: string, delta: number) => void;
   onRemoveItem: (cartKey: string) => void;
@@ -28,7 +30,7 @@ interface CartDrawerProps {
     subtotal: number;
     tax: number;
     total: number;
-  }) => void;
+  }) => Promise<boolean>;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -38,6 +40,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   tableLabel,
   promos,
   settings,
+  submitting = false,
+  orderError = null,
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -97,10 +101,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setPromoMessage({ text: `Promo ${found.code} berhasil diterapkan.`, ok: true });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
-    onPlaceOrder({
+    if (items.length === 0 || submitting) return;
+    const ok = await onPlaceOrder({
       customerName: customerName.trim() || 'Tamu',
       paymentMethod,
       promoCode: discount > 0 && appliedPromo ? appliedPromo.code : undefined,
@@ -109,10 +113,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       tax,
       total,
     });
-    setCustomerName('');
-    setPromoInput('');
-    setAppliedPromoCode(null);
-    setPromoMessage(null);
+    if (ok) {
+      setCustomerName('');
+      setPromoInput('');
+      setAppliedPromoCode(null);
+      setPromoMessage(null);
+    }
   };
 
   return (
@@ -338,12 +344,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
 
-            <footer className="px-5 py-3.5 border-t border-outline-variant bg-surface-lowest">
+            <footer className="px-5 py-3.5 border-t border-outline-variant bg-surface-lowest flex flex-col gap-2">
+              {orderError && (
+                <p className="text-xs font-medium text-error text-center bg-error-container/50 rounded-lg px-3 py-2">
+                  {orderError}
+                </p>
+              )}
               <button
                 type="submit"
-                className="w-full py-3 px-4 rounded-[10px] bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors tabular-nums"
+                disabled={submitting}
+                className="w-full py-3 px-4 rounded-[10px] bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors tabular-nums disabled:opacity-60"
               >
-                Kirim Pesanan ke Dapur · {formatRp(total)}
+                {submitting
+                  ? 'Mengirim pesanan ke dapur...'
+                  : `Kirim Pesanan ke Dapur · ${formatRp(total)}`}
               </button>
             </footer>
           </form>

@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "OutletSettings": {
+      "title": "OutletSettings",
+      "description": "Public restaurant outlet configuration and operational flags.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "outletName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerRole": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "openHours": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "taxEnabled": { "type": "boolean" },
+        "taxRate": { "type": "number" },
+        "autoConfirmQr": { "type": "boolean" },
+        "darkMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "outletName",
+        "ownerName",
+        "ownerRole",
+        "address",
+        "openHours",
+        "taxEnabled",
+        "taxRate",
+        "autoConfirmQr",
+        "darkMode"
+      ]
+    },
+    "TableItem": {
+      "title": "TableItem",
+      "description": "Restaurant dining table and QR scan endpoint.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "area": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "seats": { "type": "number" },
+        "mode": { "type": "string", "enum": ["dinein", "takeaway"] },
+        "active": { "type": "boolean" },
+        "occupied": { "type": "boolean" },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "scans": { "type": "number" }
+      },
+      "required": ["id", "name", "code", "area", "seats", "mode", "active", "occupied", "scans"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Dish or beverage displayed in the customer QR catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["lauk", "minuman", "sayur"] },
+        "price": { "type": "number" },
+        "description": { "type": "string", "maxLength": 400 },
+        "shortMeta": { "type": "string", "maxLength": 80 },
+        "allergen": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "maxLength": 300 },
+        "available": { "type": "boolean" },
+        "tags": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "soldToday": { "type": "number" },
+        "variants": { "type": "array" },
+        "spiceLevels": { "type": "array" },
+        "addons": { "type": "array" },
+        "quickNotes": { "type": "array" }
+      },
+      "required": [
+        "id",
+        "name",
+        "shortName",
+        "category",
+        "price",
+        "description",
+        "shortMeta",
+        "available",
+        "tags",
+        "soldToday",
+        "variants",
+        "spiceLevels",
+        "addons",
+        "quickNotes"
+      ]
+    },
+    "PromoItem": {
+      "title": "PromoItem",
+      "description": "Voucher code for order discounts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "usedCount": { "type": "number" }
+      },
+      "required": ["id", "code", "title", "description", "type", "value", "minOrder", "active", "usedCount"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order submitted from QR portal and processed in the owner kitchen queue.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tableCode": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "tableName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mode": { "type": "string", "enum": ["dinein", "takeaway"] },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "paymentMethod": { "type": "string", "enum": ["QRIS", "Tunai", "Transfer"] },
+        "status": { "type": "string", "enum": ["baru", "diproses", "siap", "selesai"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "tax": { "type": "number" },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdAtServer": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tableCode",
+        "tableName",
+        "mode",
+        "customerName",
+        "paymentMethod",
+        "status",
+        "items",
+        "subtotal",
+        "discount",
+        "tax",
+        "total",
+        "createdAt",
+        "createdAtServer"
+      ]
+    }
+  },
+  "firestore": {
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/OutletSettings" },
+      "description": "Singleton outlet configuration document at /settings/outlet."
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/TableItem" },
+      "description": "Dining tables with QR codes, occupancy, and scan counts."
+    },
+    "/menu/{menuId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu catalog dishes and stock availability."
+    },
+    "/promos/{promoId}": {
+      "schema": { "$ref": "#/entities/PromoItem" },
+      "description": "Discount voucher codes managed by owner."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Real-time customer orders submitted via QR and managed by owner."
+    }
+  }
+}

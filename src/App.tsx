@@ -1,13 +1,33 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Menu, Plus, RefreshCw, Smartphone } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
+import { Loader2, Menu, Plus, RefreshCw, Smartphone } from 'lucide-react';
+import { auth, OWNER_EMAIL } from './firebase';
+import { INITIAL_SETTINGS } from './data/seed';
 import {
-  IMAGES,
-  INITIAL_MENU,
-  INITIAL_ORDERS,
-  INITIAL_PROMOS,
-  INITIAL_SETTINGS,
-  INITIAL_TABLES,
-} from './data/seed';
+  addMenuInDb,
+  addPromoInDb,
+  addTablesBatch,
+  clearTableOccupancyInDb,
+  deleteMenuInDb,
+  deletePromoInDb,
+  deleteTableInDb,
+  incrementTableScanInDb,
+  resetSystemInFirestore,
+  saveOutletSettings,
+  seedDemoDataInFirestore,
+  subscribeMenu,
+  subscribeOrders,
+  subscribeOutletSettings,
+  subscribePromos,
+  subscribeSingleOrder,
+  subscribeTables,
+  submitCustomerOrder,
+  toggleMenuAvailabilityInDb,
+  togglePromoInDb,
+  toggleTableActiveInDb,
+  updateMenuPriceInDb,
+  updateOrderStatusInDb,
+} from './services/firestoreService';
 import {
   AppView,
   CartItem,
@@ -22,6 +42,7 @@ import {
   TableItem,
 } from './types';
 import { OwnerSidebar } from './components/owner/OwnerSidebar';
+import { OwnerAuthGate } from './components/owner/OwnerAuthGate';
 import { TablesQrView } from './components/owner/TablesQrView';
 import { OverviewView } from './components/owner/OverviewView';
 import { KitchenQueueView } from './components/owner/KitchenQueueView';
@@ -34,96 +55,33 @@ import {
 import { AddMenuModal } from './components/owner/AddMenuModal';
 import { CustomerPortal } from './components/customer/CustomerPortal';
 
-const STORAGE_KEY = 'scanmakan_state_v1';
+const CART_STORAGE_KEY = 'scanmakan_cart_v1';
+const LAST_ORDER_KEY = 'scanmakan_last_order_doc_v1';
 
-interface PersistedState {
-  tables: TableItem[];
-  menu: MenuItem[];
-  orders: Order[];
-  promos: PromoItem[];
-  settings: OutletSettings;
-  cart: CartItem[];
-  lastOrderId: string | null;
-}
-
-const INITIAL_CART: CartItem[] = [
-  {
-    cartKey: 'rendang-sapi|reguler|Sedang||',
-    menuId: 'rendang-sapi',
-    name: 'Rendang Sapi Khas Minang',
-    basePrice: 38000,
-    image: IMAGES.rendang,
-    variantLabel: 'Porsi Reguler (1 Potong)',
-    variantPrice: 0,
-    spiceLevel: 'Sedang',
-    addons: [],
-    note: '',
-    qty: 1,
-  },
-  {
-    cartKey: 'ayam-pop|reguler|Tidak Pedas||',
-    menuId: 'ayam-pop',
-    name: 'Ayam Pop Sambal Merah',
-    basePrice: 28000,
-    image: IMAGES.ayamPop,
-    variantLabel: 'Porsi Reguler (1 Potong)',
-    variantPrice: 0,
-    spiceLevel: 'Tidak Pedas',
-    addons: [],
-    note: '',
-    qty: 1,
-  },
-];
-
-function getDefaultState(): PersistedState {
-  return {
-    tables: INITIAL_TABLES,
-    menu: INITIAL_MENU,
-    orders: INITIAL_ORDERS,
-    promos: INITIAL_PROMOS,
-    settings: INITIAL_SETTINGS,
-    cart: INITIAL_CART,
-    lastOrderId: null,
-  };
-}
-
-function getFreshSystemState(settings: OutletSettings): PersistedState {
-  return {
-    tables: [],
-    menu: [],
-    orders: [],
-    promos: [],
-    settings,
-    cart: [],
-    lastOrderId: null,
-  };
-}
-
-function loadState(): PersistedState {
+function loadCart(): CartItem[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultState();
-    const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    return {
-      tables: Array.isArray(parsed.tables) ? parsed.tables : INITIAL_TABLES,
-      menu: Array.isArray(parsed.menu) ? parsed.menu : INITIAL_MENU,
-      orders: Array.isArray(parsed.orders) ? parsed.orders : INITIAL_ORDERS,
-      promos: Array.isArray(parsed.promos) ? parsed.promos : INITIAL_PROMOS,
-      settings: parsed.settings
-        ? { ...INITIAL_SETTINGS, ...parsed.settings }
-        : INITIAL_SETTINGS,
-      cart: Array.isArray(parsed.cart) ? parsed.cart : INITIAL_CART,
-      lastOrderId: typeof parsed.lastOrderId === 'string' ? parsed.lastOrderId : null,
-    };
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
   } catch {
-    return getDefaultState();
+    return [];
+  }
+}
+
+function loadLastOrderDocId(): string | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_ORDER_KEY);
+    return raw && /^[a-zA-Z0-9_-]+$/.test(raw) ? raw : null;
+  } catch {
+    return null;
   }
 }
 
 const SECTION_META: Record<DashboardSection, { title: string; subtitle: string }> = {
   ringkasan: {
     title: 'Ringkasan Operasional',
-    subtitle: 'Jumat, 26 Des 2026 · Pantau omzet, pesanan aktif, dan performa menu hari ini',
+    subtitle: 'Pantau omzet, pesanan aktif, dan performa menu hari ini secara real-time',
   },
   antrean: {
     title: 'Antrean & Dapur',
@@ -135,7 +93,7 @@ const SECTION_META: Record<DashboardSection, { title: string; subtitle: string }
   },
   meja: {
     title: 'Manajemen Meja & QR Generator',
-    subtitle: 'Jumat, 26 Des 2026 · Kelola titik pindai QR, kapasitas meja, dan okupansi real-time',
+    subtitle: 'Kelola titik pindai QR, kapasitas meja, dan okupansi real-time',
   },
   promo: {
     title: 'Promo & Diskon',
@@ -152,7 +110,23 @@ const SECTION_META: Record<DashboardSection, { title: string; subtitle: string }
 };
 
 export default function App() {
-  const [state, setState] = useState<PersistedState>(() => loadState());
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+
+  const [tables, setTables] = useState<TableItem[]>([]);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [promos, setPromos] = useState<PromoItem[]>([]);
+  const [settings, setSettings] = useState<OutletSettings>(INITIAL_SETTINGS);
+  const [settingsLoadedFromDb, setSettingsLoadedFromDb] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
+
+  const [cart, setCart] = useState<CartItem[]>(() => loadCart());
+  const [lastOrderDocId, setLastOrderDocId] = useState<string | null>(() => loadLastOrderDocId());
+  const [trackedOrder, setTrackedOrder] = useState<Order | null>(null);
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+
   const [appView, setAppView] = useState<AppView>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -167,9 +141,9 @@ export default function App() {
   const [activeTableCode, setActiveTableCode] = useState<string>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('meja') || '12';
+      return params.get('meja') || '01';
     } catch {
-      return '12';
+      return '01';
     }
   });
   const [orderMode, setOrderMode] = useState<OrderMode>(() => {
@@ -184,140 +158,215 @@ export default function App() {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
 
-  // Persist to localStorage
+  const settingsTimerRef = useRef<number | null>(null);
+  const scannedCodesRef = useRef<Set<string>>(new Set());
+
+  const isOwnerAuthenticated = Boolean(
+    user && user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase() && user.emailVerified
+  );
+
+  // Track Firebase Auth state
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+    });
+    return unsub;
+  }, []);
+
+  // Persist cart & lastOrderDocId locally per device
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
       // Ignore storage quota errors
     }
-  }, [state]);
+  }, [cart]);
 
-  // Cross-tab synchronization
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          setState(JSON.parse(e.newValue) as PersistedState);
-        } catch {
-          // Ignore malformed external payload
-        }
+    try {
+      if (lastOrderDocId) {
+        window.localStorage.setItem(LAST_ORDER_KEY, lastOrderDocId);
+      } else {
+        window.localStorage.removeItem(LAST_ORDER_KEY);
       }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [lastOrderDocId]);
+
+  // Real-time public catalog sync (works without login for customer phones AND for owner)
+  useEffect(() => {
+    if (!authReady) return;
+    let settledCount = 0;
+    const markSettled = () => {
+      settledCount += 1;
+      if (settledCount >= 3) setDataLoading(false);
     };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+
+    const unsubSettings = subscribeOutletSettings((next) => {
+      if (next) {
+        setSettings(next);
+        setSettingsLoadedFromDb(true);
+      } else {
+        setSettings(INITIAL_SETTINGS);
+        setSettingsLoadedFromDb(false);
+      }
+      markSettled();
+    });
+
+    const unsubTables = subscribeTables((list) => {
+      setTables(list);
+      markSettled();
+    });
+
+    const unsubMenu = subscribeMenu((list) => {
+      setMenu(list);
+      markSettled();
+    });
+
+    const unsubPromos = subscribePromos(isOwnerAuthenticated, (list) => {
+      setPromos(list);
+    });
+
+    return () => {
+      unsubSettings();
+      unsubTables();
+      unsubMenu();
+      unsubPromos();
+    };
+  }, [authReady, isOwnerAuthenticated]);
+
+  // Real-time orders list ONLY for verified owner dashboard
+  useEffect(() => {
+    if (!authReady || !isOwnerAuthenticated) {
+      setOrders([]);
+      return;
+    }
+    const unsubOrders = subscribeOrders((list) => {
+      setOrders(list);
+    });
+    return unsubOrders;
+  }, [authReady, isOwnerAuthenticated]);
+
+  // Real-time single order tracker for customer's phone
+  useEffect(() => {
+    if (!lastOrderDocId) {
+      setTrackedOrder(null);
+      return;
+    }
+    const unsub = subscribeSingleOrder(lastOrderDocId, (order) => {
+      setTrackedOrder(order);
+    });
+    return unsub;
+  }, [lastOrderDocId]);
+
+  // Increment QR scan counter once per page load when customer enters via QR URL
+  useEffect(() => {
+    if (appView !== 'customer' || tables.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const mejaParam = params.get('meja');
+    if (!mejaParam || scannedCodesRef.current.has(mejaParam)) return;
+    const tableObj = tables.find((t) => t.code === mejaParam);
+    if (tableObj) {
+      scannedCodesRef.current.add(mejaParam);
+      void incrementTableScanInDb(tableObj);
+    }
+  }, [appView, tables]);
 
   // Sync dark mode class on <html>
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', Boolean(state.settings.darkMode));
-  }, [state.settings.darkMode]);
+    document.documentElement.classList.toggle('dark', Boolean(settings.darkMode));
+  }, [settings.darkMode]);
 
-  const activeQueueCount = state.orders.filter(
+  // Cleanup debounce timer
+  useEffect(() => {
+    return () => {
+      if (settingsTimerRef.current !== null) {
+        window.clearTimeout(settingsTimerRef.current);
+      }
+    };
+  }, []);
+
+  const activeQueueCount = orders.filter(
     (o) => o.status === 'baru' || o.status === 'diproses' || o.status === 'siap'
   ).length;
 
   // Table handlers
   const handleAddTables = useCallback((newTables: TableItem[]) => {
-    setState((prev) => ({
-      ...prev,
-      tables: [...newTables, ...prev.tables],
-    }));
+    void addTablesBatch(newTables);
   }, []);
 
-  const handleToggleTableActive = useCallback((id: number) => {
-    setState((prev) => ({
-      ...prev,
-      tables: prev.tables.map((t) =>
-        t.id === id ? { ...t, active: !t.active } : t
-      ),
-    }));
-  }, []);
+  const handleToggleTableActive = useCallback(
+    (id: number) => {
+      const target = tables.find((t) => t.id === id);
+      if (target) void toggleTableActiveInDb(target);
+    },
+    [tables]
+  );
 
-  const handleDeleteTable = useCallback((id: number) => {
-    setState((prev) => ({
-      ...prev,
-      tables: prev.tables.filter((t) => t.id !== id),
-    }));
-  }, []);
+  const handleDeleteTable = useCallback(
+    (id: number) => {
+      const target = tables.find((t) => t.id === id);
+      if (target) void deleteTableInDb(target);
+    },
+    [tables]
+  );
 
-  const handleClearTableOccupancy = useCallback((id: number) => {
-    setState((prev) => ({
-      ...prev,
-      tables: prev.tables.map((t) =>
-        t.id === id ? { ...t, occupied: false, orderId: null } : t
-      ),
-    }));
-  }, []);
+  const handleClearTableOccupancy = useCallback(
+    (id: number) => {
+      const target = tables.find((t) => t.id === id);
+      if (target) void clearTableOccupancyInDb(target);
+    },
+    [tables]
+  );
 
-  const handleOpenCustomerForTable = useCallback((code: string, mode: OrderMode) => {
-    setState((prev) => ({
-      ...prev,
-      tables: prev.tables.map((t) =>
-        t.code === code ? { ...t, scans: t.scans + 1 } : t
-      ),
-    }));
-    setActiveTableCode(code);
-    setOrderMode(mode);
-    setAppView('customer');
-    window.scrollTo({ top: 0 });
-  }, []);
+  const handleOpenCustomerForTable = useCallback(
+    (code: string, mode: OrderMode) => {
+      const target = tables.find((t) => t.code === code);
+      if (target) void incrementTableScanInDb(target);
+      setActiveTableCode(code);
+      setOrderMode(mode);
+      setAppView('customer');
+      window.scrollTo({ top: 0 });
+    },
+    [tables]
+  );
 
   // Menu handlers
   const handleAddMenu = useCallback((item: MenuItem) => {
-    setState((prev) => ({
-      ...prev,
-      menu: [item, ...prev.menu],
-    }));
+    void addMenuInDb(item);
   }, []);
 
-  const handleToggleAvailability = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      menu: prev.menu.map((m) =>
-        m.id === id ? { ...m, available: !m.available } : m
-      ),
-    }));
-  }, []);
+  const handleToggleAvailability = useCallback(
+    (id: string) => {
+      const target = menu.find((m) => m.id === id);
+      if (target) void toggleMenuAvailabilityInDb(target);
+    },
+    [menu]
+  );
 
   const handleDeleteMenu = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      menu: prev.menu.filter((m) => m.id !== id),
-    }));
+    void deleteMenuInDb(id);
   }, []);
 
   const handleUpdateMenuPrice = useCallback((id: string, price: number) => {
-    setState((prev) => ({
-      ...prev,
-      menu: prev.menu.map((m) => (m.id === id ? { ...m, price } : m)),
-    }));
+    void updateMenuPriceInDb(id, price);
   }, []);
 
   // Order handlers
-  const handleUpdateOrderStatus = useCallback((orderId: string, nextStatus: OrderStatus) => {
-    setState((prev) => {
-      const targetOrder = prev.orders.find((o) => o.id === orderId);
-      const updatedOrders = prev.orders.map((o) =>
-        o.id === orderId ? { ...o, status: nextStatus } : o
-      );
-      const updatedTables =
-        targetOrder && nextStatus === 'selesai'
-          ? prev.tables.map((t) =>
-              t.orderId === orderId ? { ...t, occupied: false, orderId: null } : t
-            )
-          : prev.tables;
-      return {
-        ...prev,
-        orders: updatedOrders,
-        tables: updatedTables,
-      };
-    });
-  }, []);
+  const handleUpdateOrderStatus = useCallback(
+    (orderId: string, nextStatus: OrderStatus) => {
+      const targetOrder = orders.find((o) => o.id === orderId);
+      if (!targetOrder) return;
+      void updateOrderStatusInDb(targetOrder, nextStatus, tables);
+    },
+    [orders, tables]
+  );
 
   const handleAdvanceOrder = useCallback(
     (orderId: string) => {
-      const order = state.orders.find((o) => o.id === orderId);
+      const order = orders.find((o) => o.id === orderId);
       if (!order) return;
       const next: OrderStatus =
         order.status === 'baru'
@@ -325,42 +374,37 @@ export default function App() {
           : order.status === 'diproses'
           ? 'siap'
           : 'selesai';
-      handleUpdateOrderStatus(orderId, next);
+      void updateOrderStatusInDb(order, next, tables);
     },
-    [state.orders, handleUpdateOrderStatus]
+    [orders, tables]
   );
 
   // Cart & checkout handlers
   const handleAddToCart = useCallback((item: CartItem) => {
-    setState((prev) => {
-      const existing = prev.cart.find((c) => c.cartKey === item.cartKey);
-      const nextCart = existing
-        ? prev.cart.map((c) =>
+    setCart((prev) => {
+      const existing = prev.find((c) => c.cartKey === item.cartKey);
+      return existing
+        ? prev.map((c) =>
             c.cartKey === item.cartKey ? { ...c, qty: c.qty + item.qty } : c
           )
-        : [...prev.cart, item];
-      return { ...prev, cart: nextCart };
+        : [...prev, item];
     });
   }, []);
 
   const handleUpdateCartQty = useCallback((cartKey: string, delta: number) => {
-    setState((prev) => ({
-      ...prev,
-      cart: prev.cart
+    setCart((prev) =>
+      prev
         .map((c) => (c.cartKey === cartKey ? { ...c, qty: c.qty + delta } : c))
-        .filter((c) => c.qty > 0),
-    }));
+        .filter((c) => c.qty > 0)
+    );
   }, []);
 
   const handleRemoveCartItem = useCallback((cartKey: string) => {
-    setState((prev) => ({
-      ...prev,
-      cart: prev.cart.filter((c) => c.cartKey !== cartKey),
-    }));
+    setCart((prev) => prev.filter((c) => c.cartKey !== cartKey));
   }, []);
 
   const handlePlaceOrder = useCallback(
-    (payload: {
+    async (payload: {
       customerName: string;
       paymentMethod: PaymentMethod;
       promoCode?: string;
@@ -368,157 +412,127 @@ export default function App() {
       subtotal: number;
       tax: number;
       total: number;
-    }) => {
-      setState((prev) => {
-        const nextNum =
-          prev.orders.reduce((max, o) => {
-            const m = parseInt(o.id.replace(/\D/g, ''), 10) || 1000;
-            return Math.max(max, m);
-          }, 1042) + 1;
-        const newId = `#ORD-${nextNum}`;
-        const tableObj = prev.tables.find((t) => t.code === activeTableCode);
-        const tableName =
-          orderMode === 'takeaway'
-            ? 'Takeaway'
-            : tableObj?.name ?? `Meja ${activeTableCode}`;
-
-        const newOrder: Order = {
-          id: newId,
-          tableCode: orderMode === 'takeaway' ? '00' : activeTableCode,
-          tableName,
-          mode: orderMode,
-          customerName: payload.customerName,
-          paymentMethod: payload.paymentMethod,
-          status: prev.settings.autoConfirmQr ? 'diproses' : 'baru',
-          items: prev.cart.map((c) => {
-            const addonSum = c.addons.reduce((a, b) => a + b.priceAdd, 0);
-            return {
-              name: c.name,
-              variantLabel: c.variantLabel,
-              spiceLevel: c.spiceLevel,
-              addons: c.addons.map((a) => a.label),
-              note: c.note || undefined,
-              qty: c.qty,
-              unitTotal: c.basePrice + c.variantPrice + addonSum,
-            };
-          }),
-          subtotal: payload.subtotal,
-          discount: payload.discount,
-          promoCode: payload.promoCode,
-          tax: payload.tax,
-          total: payload.total,
-          createdAt: new Date().toISOString(),
-        };
-
-        const qtyByMenuId = new Map<string, number>();
-        prev.cart.forEach((c) => {
-          qtyByMenuId.set(c.menuId, (qtyByMenuId.get(c.menuId) ?? 0) + c.qty);
+    }): Promise<boolean> => {
+      if (cart.length === 0) return false;
+      setSubmittingOrder(true);
+      setOrderError(null);
+      try {
+        const result = await submitCustomerOrder({
+          cart,
+          tables,
+          menu,
+          promos,
+          settings,
+          settingsLoadedFromDb,
+          activeTableCode,
+          orderMode,
+          ...payload,
         });
-
-        return {
-          ...prev,
-          orders: [newOrder, ...prev.orders],
-          cart: [],
-          lastOrderId: newId,
-          tables:
-            orderMode === 'dinein'
-              ? prev.tables.map((t) =>
-                  t.code === activeTableCode
-                    ? { ...t, occupied: true, orderId: newId }
-                    : t
-                )
-              : prev.tables,
-          menu: prev.menu.map((m) =>
-            qtyByMenuId.has(m.id)
-              ? { ...m, soldToday: m.soldToday + (qtyByMenuId.get(m.id) ?? 0) }
-              : m
-          ),
-          promos: payload.promoCode
-            ? prev.promos.map((p) =>
-                p.code === payload.promoCode
-                  ? { ...p, usedCount: p.usedCount + 1 }
-                  : p
-              )
-            : prev.promos,
-        };
-      });
+        setCart([]);
+        setLastOrderDocId(result.orderDocId);
+        return true;
+      } catch {
+        setOrderError('Pesanan gagal dikirim. Periksa koneksi internet Anda dan coba lagi.');
+        return false;
+      } finally {
+        setSubmittingOrder(false);
+      }
     },
-    [activeTableCode, orderMode]
+    [
+      cart,
+      tables,
+      menu,
+      promos,
+      settings,
+      settingsLoadedFromDb,
+      activeTableCode,
+      orderMode,
+    ]
   );
 
   // Promo & settings handlers
-  const handleTogglePromo = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      promos: prev.promos.map((p) =>
-        p.id === id ? { ...p, active: !p.active } : p
-      ),
-    }));
-  }, []);
+  const handleTogglePromo = useCallback(
+    (id: string) => {
+      const target = promos.find((p) => p.id === id);
+      if (target) void togglePromoInDb(target);
+    },
+    [promos]
+  );
 
   const handleAddPromo = useCallback((promo: PromoItem) => {
-    setState((prev) => ({
-      ...prev,
-      promos: [promo, ...prev.promos],
-    }));
+    void addPromoInDb(promo);
   }, []);
 
   const handleDeletePromo = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      promos: prev.promos.filter((p) => p.id !== id),
-    }));
+    void deletePromoInDb(id);
   }, []);
 
-  const handleUpdateSettings = useCallback((patch: Partial<OutletSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, ...patch },
-    }));
-  }, []);
+  const handleUpdateSettings = useCallback(
+    (patch: Partial<OutletSettings>) => {
+      setSettings((prev) => {
+        const next = { ...prev, ...patch };
+        if (isOwnerAuthenticated) {
+          if (settingsTimerRef.current !== null) {
+            window.clearTimeout(settingsTimerRef.current);
+          }
+          settingsTimerRef.current = window.setTimeout(() => {
+            void saveOutletSettings(next);
+          }, 800);
+        }
+        return next;
+      });
+    },
+    [isOwnerAuthenticated]
+  );
 
   const handleResetSystem = useCallback(
     (resetProfile: boolean) => {
-      const nextSettings = resetProfile ? INITIAL_SETTINGS : state.settings;
-      const fresh = getFreshSystemState(nextSettings);
-      setState(fresh);
+      setCart([]);
+      setLastOrderDocId(null);
+      setTrackedOrder(null);
       setActiveTableCode('01');
       setOrderMode('dinein');
       setResetVersion((v) => v + 1);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-      } catch {
-        // Ignore storage error
-      }
+      void resetSystemInFirestore(resetProfile, settings);
     },
-    [state.settings]
+    [settings]
   );
 
   const handleLoadDemoData = useCallback(() => {
-    const demo = getDefaultState();
-    setState(demo);
     setActiveTableCode('12');
     setOrderMode('dinein');
     setResetVersion((v) => v + 1);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
-    } catch {
-      // Ignore storage error
-    }
+    void seedDemoDataInFirestore();
   }, []);
+
+  const handleSignOut = useCallback(() => {
+    void signOut(auth);
+  }, []);
+
+  if (!authReady || dataLoading) {
+    return (
+      <div className="min-h-screen bg-surface text-on-surface flex flex-col items-center justify-center gap-3 p-4">
+        <Loader2 size={28} className="text-primary animate-spin" />
+        <p className="text-xs font-semibold text-on-surface-variant">
+          Memuat data {settings.brandName}...
+        </p>
+      </div>
+    );
+  }
 
   if (appView === 'customer') {
     return (
       <CustomerPortal
-        menu={state.menu}
-        tables={state.tables}
-        promos={state.promos}
-        orders={state.orders}
-        settings={state.settings}
+        menu={menu}
+        tables={tables}
+        promos={promos}
+        trackedOrder={trackedOrder}
+        settings={settings}
         activeTableCode={activeTableCode}
         orderMode={orderMode}
-        cart={state.cart}
-        lastOrderId={state.lastOrderId}
+        cart={cart}
+        submittingOrder={submittingOrder}
+        orderError={orderError}
         onChangeTable={setActiveTableCode}
         onChangeMode={setOrderMode}
         onAddToCart={handleAddToCart}
@@ -526,7 +540,20 @@ export default function App() {
         onRemoveCartItem={handleRemoveCartItem}
         onPlaceOrder={handlePlaceOrder}
         onBackToOwner={() => setAppView('owner')}
-        onDismissTracker={() => setState((prev) => ({ ...prev, lastOrderId: null }))}
+        onDismissTracker={() => {
+          setLastOrderDocId(null);
+          setTrackedOrder(null);
+        }}
+      />
+    );
+  }
+
+  if (!isOwnerAuthenticated) {
+    return (
+      <OwnerAuthGate
+        user={user}
+        outletName={settings.outletName}
+        onOpenCustomerPortal={() => setAppView('customer')}
       />
     );
   }
@@ -539,8 +566,9 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         activeQueueCount={activeQueueCount}
-        settings={state.settings}
+        settings={settings}
         onOpenCustomerPortal={() => setAppView('customer')}
+        onSignOut={handleSignOut}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -568,7 +596,7 @@ export default function App() {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-secondary whitespace-nowrap">
               <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
-              <span>Sinkron Real-time</span>
+              <span>Sinkron Cloud</span>
             </span>
 
             <button
@@ -595,9 +623,9 @@ export default function App() {
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full">
           {activeSection === 'ringkasan' && (
             <OverviewView
-              orders={state.orders}
-              tables={state.tables}
-              menu={state.menu}
+              orders={orders}
+              tables={tables}
+              menu={menu}
               onNavigate={setActiveSection}
               onAdvanceOrder={handleAdvanceOrder}
             />
@@ -605,14 +633,14 @@ export default function App() {
 
           {activeSection === 'antrean' && (
             <KitchenQueueView
-              orders={state.orders}
+              orders={orders}
               onUpdateStatus={handleUpdateOrderStatus}
             />
           )}
 
           {activeSection === 'menu' && (
             <MenuStockView
-              menu={state.menu}
+              menu={menu}
               onToggleAvailability={handleToggleAvailability}
               onDeleteMenu={handleDeleteMenu}
               onUpdatePrice={handleUpdateMenuPrice}
@@ -623,8 +651,8 @@ export default function App() {
           {activeSection === 'meja' && (
             <TablesQrView
               key={resetVersion}
-              tables={state.tables}
-              outletName={state.settings.outletName}
+              tables={tables}
+              outletName={settings.outletName}
               onAddTables={handleAddTables}
               onToggleTableActive={handleToggleTableActive}
               onDeleteTable={handleDeleteTable}
@@ -635,18 +663,18 @@ export default function App() {
 
           {activeSection === 'promo' && (
             <PromosView
-              promos={state.promos}
+              promos={promos}
               onTogglePromo={handleTogglePromo}
               onAddPromo={handleAddPromo}
               onDeletePromo={handleDeletePromo}
             />
           )}
 
-          {activeSection === 'laporan' && <ReportsView orders={state.orders} />}
+          {activeSection === 'laporan' && <ReportsView orders={orders} />}
 
           {activeSection === 'pengaturan' && (
             <SettingsView
-              settings={state.settings}
+              settings={settings}
               onUpdateSettings={handleUpdateSettings}
               onResetSystem={handleResetSystem}
               onLoadDemoData={handleLoadDemoData}

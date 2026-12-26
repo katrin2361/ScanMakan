@@ -596,7 +596,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 Reset semua data ke sistem baru?
               </h3>
               <p className="text-xs text-on-surface-variant leading-relaxed mt-2">
-                Seluruh data operasional berikut akan dihapus permanen dari penyimpanan lokal:
+                Seluruh data operasional berikut akan dihapus permanen dari database cloud:
               </p>
               <ul className="text-xs text-on-surface list-disc pl-5 mt-2 space-y-1">
                 <li>Semua meja &amp; titik pindai QR</li>

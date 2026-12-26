@@ -1,0 +1,272 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'katrin2361@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Validation Blueprint: OutletSettings
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'brandName', 'outletName', 'ownerName', 'ownerRole',
+          'address', 'openHours', 'taxEnabled', 'taxRate',
+          'autoConfirmQr', 'darkMode'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'outletName', 'ownerName', 'ownerRole',
+          'address', 'openHours', 'taxEnabled', 'taxRate',
+          'autoConfirmQr', 'darkMode', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
+        && data.outletName is string && data.outletName.size() >= 1 && data.outletName.size() <= 120
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.ownerRole is string && data.ownerRole.size() >= 1 && data.ownerRole.size() <= 80
+        && data.address is string && data.address.size() <= 240
+        && data.openHours is string && data.openHours.size() >= 1 && data.openHours.size() <= 40
+        && data.taxEnabled is bool
+        && data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 30
+        && data.autoConfirmQr is bool
+        && data.darkMode is bool
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    // Validation Blueprint: TableItem
+    function isValidTable(data) {
+      return data.keys().hasAll(['id', 'name', 'code', 'area', 'seats', 'mode', 'active', 'occupied', 'scans'])
+        && data.keys().hasOnly(['id', 'name', 'code', 'area', 'seats', 'mode', 'active', 'occupied', 'orderId', 'scans'])
+        && data.id is number && data.id >= 0
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 20 && data.code.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.area is string && data.area.size() >= 1 && data.area.size() <= 60
+        && data.seats is number && data.seats >= 1 && data.seats <= 50
+        && data.mode in ['dinein', 'takeaway']
+        && data.active is bool
+        && data.occupied is bool
+        && (!('orderId' in data) || data.orderId == null || (data.orderId is string && data.orderId.size() <= 64))
+        && data.scans is number && data.scans >= 0 && data.scans <= 1000000;
+    }
+
+    // Validation Blueprint: MenuItem
+    function isValidMenuItem(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'shortName', 'category', 'price',
+          'description', 'shortMeta', 'available', 'tags',
+          'soldToday', 'variants', 'spiceLevels', 'addons', 'quickNotes'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'shortName', 'category', 'price',
+          'description', 'shortMeta', 'allergen', 'image',
+          'available', 'tags', 'featured', 'soldToday',
+          'variants', 'spiceLevels', 'addons', 'quickNotes'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 60
+        && data.category in ['lauk', 'minuman', 'sayur']
+        && data.price is number && data.price >= 0 && data.price <= 10000000
+        && data.description is string && data.description.size() <= 400
+        && data.shortMeta is string && data.shortMeta.size() <= 80
+        && (!('allergen' in data) || (data.allergen is string && data.allergen.size() <= 200))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 300))
+        && data.available is bool
+        && data.tags is list && data.tags.size() <= 10
+        && (data.tags.size() == 0 || data.tags[0] is string)
+        && (!('featured' in data) || data.featured is bool)
+        && data.soldToday is number && data.soldToday >= 0 && data.soldToday <= 1000000
+        && data.variants is list && data.variants.size() <= 15
+        && data.spiceLevels is list && data.spiceLevels.size() <= 10
+        && data.addons is list && data.addons.size() <= 20
+        && data.quickNotes is list && data.quickNotes.size() <= 15;
+    }
+
+    // Validation Blueprint: PromoItem
+    function isValidPromo(data) {
+      return data.keys().hasAll(['id', 'code', 'title', 'description', 'type', 'value', 'minOrder', 'active', 'usedCount'])
+        && data.keys().hasOnly(['id', 'code', 'title', 'description', 'type', 'value', 'minOrder', 'active', 'usedCount'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.description is string && data.description.size() <= 240
+        && data.type in ['percent', 'fixed']
+        && data.value is number && data.value >= 1 && data.value <= 10000000
+        && (data.type != 'percent' || data.value <= 100)
+        && data.minOrder is number && data.minOrder >= 0 && data.minOrder <= 10000000
+        && data.active is bool
+        && data.usedCount is number && data.usedCount >= 0 && data.usedCount <= 1000000;
+    }
+
+    // Validation Blueprint: Order
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'tableCode', 'tableName', 'mode', 'customerName',
+          'paymentMethod', 'status', 'items', 'subtotal', 'discount',
+          'tax', 'total', 'createdAt', 'createdAtServer'
+        ])
+        && data.keys().hasOnly([
+          'id', 'tableCode', 'tableName', 'mode', 'customerName',
+          'paymentMethod', 'status', 'items', 'subtotal', 'discount',
+          'promoCode', 'tax', 'total', 'createdAt', 'createdAtServer', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 40
+        && data.tableCode is string && data.tableCode.size() >= 1 && data.tableCode.size() <= 20
+        && data.tableName is string && data.tableName.size() >= 1 && data.tableName.size() <= 60
+        && data.mode in ['dinein', 'takeaway']
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80
+        && data.paymentMethod in ['QRIS', 'Tunai', 'Transfer']
+        && data.status in ['baru', 'diproses', 'siap', 'selesai']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && data.items[0] is map
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000000
+        && data.discount is number && data.discount >= 0 && data.discount <= data.subtotal
+        && (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 32))
+        && data.tax is number && data.tax >= 0 && data.tax <= 100000000
+        && data.total is number && data.total >= 0 && data.total <= 100000000
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 40
+        && data.createdAtServer is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Admins directory (read-only lookup by owner)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Outlet Settings (public read for QR portal header & tax calculation)
+    match /settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'outlet';
+      allow list: if false;
+      allow create: if isOwnerAdmin() && isValidId(docId) && docId == 'outlet' && isValidSettings(incoming());
+      allow update: if isOwnerAdmin() && isValidId(docId) && docId == 'outlet' && isValidSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'outletName', 'ownerName', 'ownerRole',
+          'address', 'openHours', 'taxEnabled', 'taxRate',
+          'autoConfirmQr', 'darkMode', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Dining Tables & QR Endpoints
+    match /tables/{tableId} {
+      allow get: if isValidId(tableId);
+      allow list: if true;
+      allow create: if isOwnerAdmin() && isValidId(tableId) && isValidTable(incoming());
+      allow update: if isValidId(tableId) && isValidTable(incoming()) && (
+        (isOwnerAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'area', 'seats', 'mode', 'active', 'occupied', 'orderId', 'scans'
+        ]))
+        || (
+          // Action: Guest QR scan increment
+          incoming().diff(existing()).affectedKeys().hasOnly(['scans'])
+          && incoming().scans == existing().scans + 1
+        )
+        || (
+          // Action: Guest places dine-in order for an active table
+          existing().active == true
+          && incoming().diff(existing()).affectedKeys().hasOnly(['occupied', 'orderId'])
+          && incoming().occupied == true
+          && incoming().orderId is string
+          && incoming().orderId.size() >= 1
+          && incoming().orderId.size() <= 64
+        )
+      );
+      allow delete: if isOwnerAdmin() && isValidId(tableId);
+    }
+
+    // Menu Catalog
+    match /menu/{menuId} {
+      allow get: if isValidId(menuId);
+      allow list: if true;
+      allow create: if isOwnerAdmin() && isValidId(menuId) && isValidMenuItem(incoming());
+      allow update: if isValidId(menuId) && isValidMenuItem(incoming()) && (
+        (isOwnerAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'shortName', 'category', 'price', 'description',
+          'shortMeta', 'allergen', 'image', 'available', 'tags',
+          'featured', 'soldToday', 'variants', 'spiceLevels', 'addons', 'quickNotes'
+        ]))
+        || (
+          // Action: Guest order increments soldToday
+          existing().available == true
+          && incoming().diff(existing()).affectedKeys().hasOnly(['soldToday'])
+          && incoming().soldToday > existing().soldToday
+          && incoming().soldToday <= existing().soldToday + 50
+        )
+      );
+      allow delete: if isOwnerAdmin() && isValidId(menuId);
+    }
+
+    // Promos & Voucher Codes
+    match /promos/{promoId} {
+      allow get: if isValidId(promoId) && (existing().active == true || isOwnerAdmin());
+      allow list: if resource.data.active == true || isOwnerAdmin();
+      allow create: if isOwnerAdmin() && isValidId(promoId) && isValidPromo(incoming());
+      allow update: if isValidId(promoId) && isValidPromo(incoming()) && (
+        (isOwnerAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'title', 'description', 'type', 'value', 'minOrder', 'active', 'usedCount'
+        ]))
+        || (
+          // Action: Guest order applies active promo and increments usedCount by 1
+          existing().active == true
+          && incoming().diff(existing()).affectedKeys().hasOnly(['usedCount'])
+          && incoming().usedCount == existing().usedCount + 1
+        )
+      );
+      allow delete: if isOwnerAdmin() && isValidId(promoId);
+    }
+
+    // Orders (guest create + single-doc live status read; owner full list/update/delete)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isOwnerAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().createdAtServer == request.time
+        && !('updatedAt' in incoming())
+        && (
+          incoming().status == 'baru'
+          || (
+            incoming().status == 'diproses'
+            && exists(/databases/$(database)/documents/settings/outlet)
+            && get(/databases/$(database)/documents/settings/outlet).data.autoConfirmQr == true
+          )
+        );
+      allow update: if isOwnerAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdAtServer == existing().createdAtServer
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow delete: if isOwnerAdmin() && isValidId(orderId);
+    }
+  }
+}

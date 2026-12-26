@@ -46,6 +46,7 @@ export interface MenuItem {
 }
 
 export interface TableItem {
+  docId?: string;
   id: number;
   name: string;
   code: string;
@@ -87,6 +88,7 @@ export interface OrderItemSummary {
 }
 
 export interface Order {
+  docId?: string;
   id: string;
   tableCode: string;
   tableName: string;

@@ -33,12 +33,13 @@ interface CustomerPortalProps {
   menu: MenuItem[];
   tables: TableItem[];
   promos: PromoItem[];
-  orders: Order[];
+  trackedOrder: Order | null;
   settings: OutletSettings;
   activeTableCode: string;
   orderMode: OrderMode;
   cart: CartItem[];
-  lastOrderId: string | null;
+  submittingOrder?: boolean;
+  orderError?: string | null;
   onChangeTable: (code: string) => void;
   onChangeMode: (mode: OrderMode) => void;
   onAddToCart: (item: CartItem) => void;
@@ -52,7 +53,7 @@ interface CustomerPortalProps {
     subtotal: number;
     tax: number;
     total: number;
-  }) => void;
+  }) => Promise<boolean>;
   onBackToOwner: () => void;
   onDismissTracker: () => void;
 }
@@ -68,12 +69,13 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
   menu,
   tables,
   promos,
-  orders,
+  trackedOrder,
   settings,
   activeTableCode,
   orderMode,
   cart,
-  lastOrderId,
+  submittingOrder = false,
+  orderError = null,
   onChangeTable,
   onChangeMode,
   onAddToCart,
@@ -96,11 +98,6 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
     orderMode === 'takeaway'
       ? 'Takeaway'
       : activeTable?.name ?? `Meja ${activeTableCode}`;
-
-  const trackedOrder = useMemo(
-    () => orders.find((o) => o.id === lastOrderId) ?? null,
-    [orders, lastOrderId]
-  );
 
   const featuredItems = useMemo(
     () => menu.filter((m) => m.featured && m.available),
@@ -687,13 +684,19 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
         tableLabel={tableLabel}
         promos={promos}
         settings={settings}
+        submitting={submittingOrder}
+        orderError={orderError}
         onClose={() => setCartOpen(false)}
         onUpdateQty={onUpdateCartQty}
         onRemoveItem={onRemoveCartItem}
-        onPlaceOrder={(payload) => {
-          onPlaceOrder(payload);
-          setCartOpen(false);
-          setShowTracker(true);
+        onPlaceOrder={async (payload) => {
+          const ok = await onPlaceOrder(payload);
+          if (ok) {
+            setCartOpen(false);
+            setShowTracker(true);
+            showQuickToast('Pesanan berhasil dikirim ke dapur');
+          }
+          return ok;
         }}
       />
     </div>

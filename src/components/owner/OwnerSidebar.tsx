@@ -3,6 +3,7 @@ import {
   BarChart3,
   ChefHat,
   LayoutDashboard,
+  LogOut,
   QrCode,
   ScanLine,
   Settings,
@@ -19,6 +20,7 @@ interface OwnerSidebarProps {
   activeQueueCount: number;
   settings: OutletSettings;
   onOpenCustomerPortal: () => void;
+  onSignOut?: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -43,6 +45,7 @@ export const OwnerSidebar: React.FC<OwnerSidebarProps> = ({
   activeQueueCount,
   settings,
   onOpenCustomerPortal,
+  onSignOut,
   mobileOpen,
   onCloseMobile,
 }) => {
@@ -144,14 +147,27 @@ export const OwnerSidebar: React.FC<OwnerSidebarProps> = ({
       </div>
 
       {/* Owner Identity */}
-      <div className="border-t border-outline-variant pt-3 px-2 flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center text-xs font-semibold shrink-0">
-          {initials || 'PH'}
+      <div className="border-t border-outline-variant pt-3 px-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center text-xs font-semibold shrink-0">
+            {initials || 'PH'}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-on-surface truncate">{settings.ownerName}</p>
+            <p className="text-xs text-on-surface-variant truncate">{settings.ownerRole}</p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-on-surface truncate">{settings.ownerName}</p>
-          <p className="text-xs text-on-surface-variant truncate">{settings.ownerRole}</p>
-        </div>
+        {onSignOut && (
+          <button
+            type="button"
+            onClick={onSignOut}
+            title="Keluar akun pemilik"
+            aria-label="Keluar akun pemilik"
+            className="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors shrink-0"
+          >
+            <LogOut size={16} />
+          </button>
+        )}
       </div>
     </div>
   );
