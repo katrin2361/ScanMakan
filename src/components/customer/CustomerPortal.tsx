@@ -181,13 +181,18 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
               aria-label="Pilih meja simulasi QR"
               value={activeTableCode}
               onChange={(e) => onChangeTable(e.target.value)}
-              className="rounded-[8px] border border-outline-variant bg-surface px-2.5 py-1 font-mono text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
+              disabled={tables.length === 0}
+              className="rounded-[8px] border border-outline-variant bg-surface px-2.5 py-1 font-mono text-xs text-on-surface disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
-              {tables.map((t) => (
-                <option key={t.id} value={t.code}>
-                  {t.name} ({t.area}){!t.active ? ' — Nonaktif' : ''}
-                </option>
-              ))}
+              {tables.length === 0 ? (
+                <option value={activeTableCode}>Belum ada meja</option>
+              ) : (
+                tables.map((t) => (
+                  <option key={t.id} value={t.code}>
+                    {t.name} ({t.area}){!t.active ? ' — Nonaktif' : ''}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

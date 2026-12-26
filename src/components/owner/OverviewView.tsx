@@ -55,7 +55,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <p className="font-display text-xl sm:text-[22px] font-bold text-on-surface tabular-nums">
               {formatRp(totalRevenue)}
             </p>
-            <p className="text-xs text-secondary mt-1">+14% dibanding kemarin</p>
+            <p className="text-xs text-on-surface-variant mt-1">
+              {orders.length > 0 ? (
+                <span className="text-secondary">+14% dibanding kemarin</span>
+              ) : (
+                'Belum ada transaksi'
+              )}
+            </p>
           </div>
         </article>
 
@@ -98,7 +104,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <p className="font-display text-xl sm:text-[22px] font-bold text-on-surface tabular-nums">
               {totalScans} Scan
             </p>
-            <p className="text-xs text-secondary mt-1">89% konversi ke pesanan</p>
+            <p className="text-xs mt-1 text-on-surface-variant">
+              {totalScans > 0 ? (
+                <span className="text-secondary">89% konversi ke pesanan</span>
+              ) : (
+                'Belum ada scan QR'
+              )}
+            </p>
           </div>
         </article>
       </section>
@@ -112,7 +124,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 Tren Penjualan per Jam
               </h2>
               <p className="text-xs text-on-surface-variant">
-                Puncak pesanan terjadi pukul 12:00–13:30 WIB
+                {orders.length > 0
+                  ? 'Puncak pesanan terjadi pukul 12:00–13:30 WIB'
+                  : 'Grafik akan terisi otomatis saat pesanan mulai masuk'}
               </p>
             </div>
             <button
@@ -125,31 +139,41 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-8 gap-2 sm:gap-3 items-end h-52 pt-4">
-            {HOURLY_SALES_DATA.map((bar) => {
-              const heightPct = Math.max(12, Math.round((bar.revenue / maxRev) * 100));
-              const isPeak = bar.revenue === maxRev;
-              return (
-                <div key={bar.hour} className="h-full flex flex-col items-center justify-end gap-2">
-                  <span className="text-[11px] font-mono text-on-surface-variant tabular-nums hidden sm:block">
-                    {bar.orders}
-                  </span>
-                  <div className="w-full flex-1 flex items-end">
-                    <div
-                      title={`${bar.hour} · ${bar.orders} pesanan · ${formatRp(bar.revenue)}`}
-                      className={`w-full rounded-t-[8px] transition-opacity hover:opacity-90 ${
-                        isPeak ? 'bg-primary' : 'bg-surface-variant dark:bg-primary/40'
-                      }`}
-                      style={{ height: `${heightPct}%` }}
-                    />
+          {orders.length === 0 ? (
+            <div className="h-52 rounded-xl border border-dashed border-outline-variant/70 flex flex-col items-center justify-center text-center px-4 gap-1.5">
+              <TrendingUp size={24} className="text-on-surface-variant" />
+              <p className="text-sm font-semibold text-on-surface">Belum ada data penjualan</p>
+              <p className="text-xs text-on-surface-variant max-w-xs">
+                Buat meja QR dan menu pertama Anda, lalu pesanan pelanggan akan tercatat di sini.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-8 gap-2 sm:gap-3 items-end h-52 pt-4">
+              {HOURLY_SALES_DATA.map((bar) => {
+                const heightPct = Math.max(12, Math.round((bar.revenue / maxRev) * 100));
+                const isPeak = bar.revenue === maxRev;
+                return (
+                  <div key={bar.hour} className="h-full flex flex-col items-center justify-end gap-2">
+                    <span className="text-[11px] font-mono text-on-surface-variant tabular-nums hidden sm:block">
+                      {bar.orders}
+                    </span>
+                    <div className="w-full flex-1 flex items-end">
+                      <div
+                        title={`${bar.hour} · ${bar.orders} pesanan · ${formatRp(bar.revenue)}`}
+                        className={`w-full rounded-t-[8px] transition-opacity hover:opacity-90 ${
+                          isPeak ? 'bg-primary' : 'bg-surface-variant dark:bg-primary/40'
+                        }`}
+                        style={{ height: `${heightPct}%` }}
+                      />
+                    </div>
+                    <span className="text-[11px] font-mono text-on-surface-variant tabular-nums">
+                      {bar.hour.slice(0, 2)}
+                    </span>
                   </div>
-                  <span className="text-[11px] font-mono text-on-surface-variant tabular-nums">
-                    {bar.hour.slice(0, 2)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <section className="xl:col-span-5 bg-surface-lowest border border-outline-variant rounded-2xl p-5 flex flex-col gap-4">
@@ -238,32 +262,41 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {topDishes.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-low border border-outline-variant/70"
-            >
-              <FoodImage
-                src={item.image}
-                alt={item.name}
-                className="w-14 h-14 rounded-[10px] object-cover shrink-0"
-                iconSize={18}
-              />
-              <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-on-surface truncate">
-                  {item.shortName}
-                </h3>
-                <p className="text-xs text-primary font-semibold tabular-nums">
-                  {formatRp(item.price)}
-                </p>
-                <p className="text-xs text-on-surface-variant tabular-nums">
-                  {item.soldToday} terjual
-                </p>
+        {topDishes.length === 0 ? (
+          <div className="py-8 rounded-xl border border-dashed border-outline-variant/70 text-center flex flex-col items-center gap-1.5">
+            <p className="text-sm font-semibold text-on-surface">Belum ada menu terdaftar</p>
+            <p className="text-xs text-on-surface-variant">
+              Tambahkan menu di halaman Menu &amp; Stok agar dapat dipesan pelanggan.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {topDishes.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-low border border-outline-variant/70"
+              >
+                <FoodImage
+                  src={item.image}
+                  alt={item.name}
+                  className="w-14 h-14 rounded-[10px] object-cover shrink-0"
+                  iconSize={18}
+                />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-on-surface truncate">
+                    {item.shortName}
+                  </h3>
+                  <p className="text-xs text-primary font-semibold tabular-nums">
+                    {formatRp(item.price)}
+                  </p>
+                  <p className="text-xs text-on-surface-variant tabular-nums">
+                    {item.soldToday} terjual
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

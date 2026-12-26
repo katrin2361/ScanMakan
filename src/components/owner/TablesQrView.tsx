@@ -44,7 +44,8 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
   const [area, setArea] = useState<string>(TABLE_AREAS[0]);
   const [prefix, setPrefix] = useState<string>('Meja');
   const [startNum, setStartNum] = useState<number>(() => {
-    const maxCode = tables.reduce((max, t) => Math.max(max, parseInt(t.code, 10) || 0), 12);
+    if (tables.length === 0) return 1;
+    const maxCode = tables.reduce((max, t) => Math.max(max, parseInt(t.code, 10) || 0), 0);
     return maxCode + 1;
   });
   const [count, setCount] = useState<number>(3);
@@ -212,7 +213,13 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
             <p className="font-display text-xl sm:text-[22px] font-bold text-on-surface tabular-nums">
               {totalScans} Scan
             </p>
-            <p className="text-xs text-secondary mt-1">89% lanjut ke pesanan</p>
+            <p className="text-xs text-on-surface-variant mt-1">
+              {totalScans > 0 ? (
+                <span className="text-secondary">89% lanjut ke pesanan</span>
+              ) : (
+                'Belum ada scan hari ini'
+              )}
+            </p>
           </div>
         </article>
       </section>
@@ -483,22 +490,28 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
             <div className="bg-surface-lowest border border-outline-variant rounded-2xl p-10 text-center flex flex-col items-center gap-2">
               <QrCode size={28} className="text-on-surface-variant" aria-hidden="true" />
               <p className="font-display text-base font-semibold text-on-surface">
-                Tidak ada meja yang cocok
+                {tables.length === 0
+                  ? 'Belum ada meja terdaftar'
+                  : 'Tidak ada meja yang cocok'}
               </p>
               <p className="text-xs text-on-surface-variant max-w-xs">
-                Ubah kata kunci pencarian atau filter status untuk melihat daftar meja, atau buat QR baru di panel kiri.
+                {tables.length === 0
+                  ? 'Gunakan panel Buat QR Meja Baru di sebelah kiri untuk membuat titik pindai QR pertama Anda.'
+                  : 'Ubah kata kunci pencarian atau filter status untuk melihat daftar meja, atau buat QR baru di panel kiri.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setStatusFilter('semua');
-                  setAreaFilter('semua');
-                }}
-                className="mt-2 px-4 py-2 rounded-[10px] bg-surface-container border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-high"
-              >
-                Reset Filter
-              </button>
+              {tables.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setStatusFilter('semua');
+                    setAreaFilter('semua');
+                  }}
+                  className="mt-2 px-4 py-2 rounded-[10px] bg-surface-container border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-high"
+                >
+                  Reset Filter
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">

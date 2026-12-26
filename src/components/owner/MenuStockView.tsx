@@ -211,8 +211,29 @@ export const MenuStockView: React.FC<MenuStockViewProps> = ({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-sm text-on-surface-variant">
-                    Tidak ada menu yang sesuai dengan filter.
+                  <td colSpan={6} className="py-12 text-center text-sm text-on-surface-variant">
+                    <div className="flex flex-col items-center gap-2.5">
+                      <p className="font-semibold text-on-surface">
+                        {menu.length === 0
+                          ? 'Belum ada menu terdaftar'
+                          : 'Tidak ada menu yang sesuai dengan filter'}
+                      </p>
+                      <p className="text-xs text-on-surface-variant max-w-xs">
+                        {menu.length === 0
+                          ? 'Mulai tambahkan hidangan pertama Anda agar tampil di Portal Customer.'
+                          : 'Coba ubah kata kunci pencarian atau pilih kategori lain.'}
+                      </p>
+                      {menu.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={onOpenAddMenu}
+                          className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container"
+                        >
+                          <Plus size={14} />
+                          <span>Tambah Menu Pertama</span>
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )}

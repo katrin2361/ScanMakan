@@ -138,61 +138,73 @@ export const PromosView: React.FC<PromosViewProps> = ({
       </section>
 
       <section className="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-        {promos.map((promo) => (
-          <article
-            key={promo.id}
-            className="h-full bg-surface-lowest border border-outline-variant rounded-2xl p-5 flex flex-col justify-between gap-4"
-          >
-            <div className="flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Tag size={16} className="text-primary shrink-0" />
-                  <span className="font-mono text-sm font-semibold text-primary">
-                    {promo.code}
+        {promos.length === 0 ? (
+          <div className="md:col-span-2 bg-surface-lowest border border-dashed border-outline-variant rounded-2xl p-10 text-center flex flex-col items-center gap-1.5">
+            <Tag size={24} className="text-on-surface-variant" />
+            <p className="font-display text-base font-semibold text-on-surface">
+              Belum ada kode promo
+            </p>
+            <p className="text-xs text-on-surface-variant max-w-xs">
+              Buat kode voucher di panel kiri untuk menawarkan potongan harga ke pelanggan.
+            </p>
+          </div>
+        ) : (
+          promos.map((promo) => (
+            <article
+              key={promo.id}
+              className="h-full bg-surface-lowest border border-outline-variant rounded-2xl p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Tag size={16} className="text-primary shrink-0" />
+                    <span className="font-mono text-sm font-semibold text-primary">
+                      {promo.code}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-xs font-semibold ${
+                      promo.active ? 'text-secondary' : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {promo.active ? 'Aktif' : 'Nonaktif'}
                   </span>
                 </div>
-                <span
-                  className={`text-xs font-semibold ${
-                    promo.active ? 'text-secondary' : 'text-on-surface-variant'
-                  }`}
-                >
-                  {promo.active ? 'Aktif' : 'Nonaktif'}
-                </span>
+                <h3 className="font-display text-base font-semibold text-on-surface">
+                  {promo.title}
+                </h3>
+                <p className="text-xs text-on-surface-variant">{promo.description}</p>
               </div>
-              <h3 className="font-display text-base font-semibold text-on-surface">
-                {promo.title}
-              </h3>
-              <p className="text-xs text-on-surface-variant">{promo.description}</p>
-            </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/60">
-              <span className="text-xs text-on-surface-variant tabular-nums">
-                {promo.usedCount}x digunakan · Min. {formatRp(promo.minOrder)}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onTogglePromo(promo.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                    promo.active
-                      ? 'bg-secondary text-on-secondary'
-                      : 'bg-surface-container border border-outline-variant text-on-surface'
-                  }`}
-                >
-                  {promo.active ? 'Nonaktifkan' : 'Aktifkan'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDeletePromo(promo.id)}
-                  aria-label={`Hapus promo ${promo.code}`}
-                  className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50"
-                >
-                  <Trash2 size={14} />
-                </button>
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/60">
+                <span className="text-xs text-on-surface-variant tabular-nums">
+                  {promo.usedCount}x digunakan · Min. {formatRp(promo.minOrder)}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onTogglePromo(promo.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                      promo.active
+                        ? 'bg-secondary text-on-secondary'
+                        : 'bg-surface-container border border-outline-variant text-on-surface'
+                    }`}
+                  >
+                    {promo.active ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeletePromo(promo.id)}
+                    aria-label={`Hapus promo ${promo.code}`}
+                    className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))
+        )}
       </section>
     </div>
   );
@@ -334,28 +346,36 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ orders }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/60 text-sm">
-              {orders.map((o) => (
-                <tr key={o.id} className="hover:bg-surface-low/60">
-                  <td className="py-3 px-4 font-mono text-xs font-semibold text-primary tabular-nums whitespace-nowrap">
-                    {o.id}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap">
-                    {formatTimeId(o.createdAt)}
-                  </td>
-                  <td className="py-3 px-4 text-xs text-on-surface whitespace-nowrap">
-                    {o.tableName} · {o.mode === 'dinein' ? 'Dine-in' : 'Takeaway'}
-                  </td>
-                  <td className="py-3 px-4 text-sm text-on-surface whitespace-nowrap">
-                    {o.customerName}
-                  </td>
-                  <td className="py-3 px-4 text-xs text-on-surface-variant whitespace-nowrap">
-                    {o.paymentMethod}
-                  </td>
-                  <td className="py-3 px-4 text-right font-mono text-sm font-semibold text-on-surface tabular-nums whitespace-nowrap">
-                    {formatRp(o.total)}
+              {orders.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-sm text-on-surface-variant">
+                    Belum ada riwayat transaksi. Pesanan baru akan otomatis tercatat di sini.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                orders.map((o) => (
+                  <tr key={o.id} className="hover:bg-surface-low/60">
+                    <td className="py-3 px-4 font-mono text-xs font-semibold text-primary tabular-nums whitespace-nowrap">
+                      {o.id}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap">
+                      {formatTimeId(o.createdAt)}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-on-surface whitespace-nowrap">
+                      {o.tableName} · {o.mode === 'dinein' ? 'Dine-in' : 'Takeaway'}
+                    </td>
+                    <td className="py-3 px-4 text-sm text-on-surface whitespace-nowrap">
+                      {o.customerName}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-on-surface-variant whitespace-nowrap">
+                      {o.paymentMethod}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-sm font-semibold text-on-surface tabular-nums whitespace-nowrap">
+                      {formatRp(o.total)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -369,15 +389,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ orders }) => {
 interface SettingsViewProps {
   settings: OutletSettings;
   onUpdateSettings: (patch: Partial<OutletSettings>) => void;
-  onResetDemoData: () => void;
+  onResetSystem: (resetProfile: boolean) => void;
+  onLoadDemoData: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   onUpdateSettings,
-  onResetDemoData,
+  onResetSystem,
+  onLoadDemoData,
 }) => {
   const [savedMsg, setSavedMsg] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [resetProfile, setResetProfile] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -491,26 +516,132 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-outline-variant/60">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant/60">
+          {savedMsg && <span className="text-xs font-semibold text-secondary">Tersimpan</span>}
           <button
-            type="button"
-            onClick={onResetDemoData}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-error hover:opacity-80"
+            type="submit"
+            className="px-4 py-2 rounded-[10px] bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container"
           >
-            <RotateCcw size={14} />
-            <span>Reset Data Awal</span>
+            Simpan Pengaturan
           </button>
-          <div className="flex items-center gap-3">
-            {savedMsg && <span className="text-xs font-semibold text-secondary">Tersimpan</span>}
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-[10px] bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container"
-            >
-              Simpan Pengaturan
-            </button>
-          </div>
         </div>
       </form>
+
+      {/* Reset & System Data Card */}
+      <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-on-surface">
+            Reset &amp; Data Sistem
+          </h2>
+          <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Gunakan reset untuk menghapus seluruh meja, QR, menu, pesanan, transaksi, promo, dan
+            keranjang agar sistem bersih seperti baru.
+          </p>
+        </div>
+
+        {statusNotice && (
+          <p
+            role="status"
+            className="text-xs font-semibold text-on-secondary-container bg-secondary-container/70 rounded-[10px] px-3.5 py-2.5"
+          >
+            {statusNotice}
+          </p>
+        )}
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setResetProfile(false);
+              setConfirmOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-error text-on-error text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+          >
+            <RotateCcw size={15} />
+            <span>Reset ke Sistem Baru</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onLoadDemoData();
+              setStatusNotice('Data contoh berhasil dimuat kembali.');
+              window.setTimeout(() => setStatusNotice(null), 3500);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-surface-container border border-outline-variant text-on-surface text-sm font-semibold hover:bg-surface-high transition-colors whitespace-nowrap"
+          >
+            <span>Muat Data Contoh</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Reset Confirmation Modal */}
+      {confirmOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-confirm-title"
+          onClick={() => setConfirmOpen(false)}
+        >
+          <div
+            className="bg-surface-lowest border border-outline-variant rounded-[20px] max-w-md w-full p-6 flex flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <p className="text-xs font-semibold text-error">Tindakan Tidak Dapat Dibatalkan</p>
+              <h3
+                id="reset-confirm-title"
+                className="font-display text-xl font-bold text-on-surface mt-1"
+              >
+                Reset semua data ke sistem baru?
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed mt-2">
+                Seluruh data operasional berikut akan dihapus permanen dari penyimpanan lokal:
+              </p>
+              <ul className="text-xs text-on-surface list-disc pl-5 mt-2 space-y-1">
+                <li>Semua meja &amp; titik pindai QR</li>
+                <li>Semua daftar menu &amp; status stok</li>
+                <li>Semua antrean dapur &amp; riwayat transaksi</li>
+                <li>Semua promo, kode voucher, dan keranjang aktif</li>
+              </ul>
+            </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-[10px] bg-surface-low border border-outline-variant cursor-pointer">
+              <input
+                type="checkbox"
+                checked={resetProfile}
+                onChange={(e) => setResetProfile(e.target.checked)}
+                className="mt-0.5 rounded border-outline accent-primary"
+              />
+              <span className="text-xs text-on-surface">
+                Reset juga nama outlet, alamat, jam buka, dan pengaturan pajak ke default awal.
+              </span>
+            </label>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-outline-variant/60">
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(false)}
+                className="px-4 py-2 rounded-[10px] bg-surface-container border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-high"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetSystem(resetProfile);
+                  setConfirmOpen(false);
+                  setStatusNotice('Semua data berhasil direset. Sistem siap digunakan dari awal.');
+                  window.setTimeout(() => setStatusNotice(null), 4000);
+                }}
+                className="px-4 py-2 rounded-[10px] bg-error text-on-error text-xs font-semibold hover:opacity-90"
+              >
+                Ya, Reset Semua Data
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -87,6 +87,18 @@ function getDefaultState(): PersistedState {
   };
 }
 
+function getFreshSystemState(settings: OutletSettings): PersistedState {
+  return {
+    tables: [],
+    menu: [],
+    orders: [],
+    promos: [],
+    settings,
+    cart: [],
+    lastOrderId: null,
+  };
+}
+
 function loadState(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -170,6 +182,7 @@ export default function App() {
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [resetVersion, setResetVersion] = useState(0);
 
   // Persist to localStorage
   useEffect(() => {
@@ -464,11 +477,31 @@ export default function App() {
     }));
   }, []);
 
-  const handleResetDemoData = useCallback(() => {
-    const fresh = getDefaultState();
-    setState(fresh);
+  const handleResetSystem = useCallback(
+    (resetProfile: boolean) => {
+      const nextSettings = resetProfile ? INITIAL_SETTINGS : state.settings;
+      const fresh = getFreshSystemState(nextSettings);
+      setState(fresh);
+      setActiveTableCode('01');
+      setOrderMode('dinein');
+      setResetVersion((v) => v + 1);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      } catch {
+        // Ignore storage error
+      }
+    },
+    [state.settings]
+  );
+
+  const handleLoadDemoData = useCallback(() => {
+    const demo = getDefaultState();
+    setState(demo);
+    setActiveTableCode('12');
+    setOrderMode('dinein');
+    setResetVersion((v) => v + 1);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
     } catch {
       // Ignore storage error
     }
@@ -589,6 +622,7 @@ export default function App() {
 
           {activeSection === 'meja' && (
             <TablesQrView
+              key={resetVersion}
               tables={state.tables}
               outletName={state.settings.outletName}
               onAddTables={handleAddTables}
@@ -614,7 +648,8 @@ export default function App() {
             <SettingsView
               settings={state.settings}
               onUpdateSettings={handleUpdateSettings}
-              onResetDemoData={handleResetDemoData}
+              onResetSystem={handleResetSystem}
+              onLoadDemoData={handleLoadDemoData}
             />
           )}
         </main>
