@@ -83,7 +83,7 @@ export interface CartItem {
 
 export type OrderStatus = 'baru' | 'diproses' | 'siap' | 'selesai';
 
-export type PaymentMethod = 'QRIS' | 'Tunai' | 'Transfer';
+export type PaymentMethod = 'QRIS' | 'Tunai di Outlet';
 
 export interface OrderItemSummary {
   name: string;
@@ -136,6 +136,7 @@ export interface OutletSettings {
   taxRate: number;
   autoConfirmQr: boolean;
   darkMode: boolean;
+  qrisImage?: string | null;
 }
 
 export type TeamRole = 'owner' | 'manajer' | 'kasir';

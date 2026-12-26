@@ -261,6 +261,7 @@ export async function saveOutletSettings(settings: OutletSettings): Promise<void
       taxRate: Math.max(0, Math.min(30, Number(settings.taxRate) || 0)),
       autoConfirmQr: Boolean(settings.autoConfirmQr),
       darkMode: Boolean(settings.darkMode),
+      qrisImage: settings.qrisImage ? settings.qrisImage.slice(0, 250000) : null,
       updatedAt: serverTimestamp(),
     });
     await setDoc(doc(db, 'settings', 'outlet'), payload);

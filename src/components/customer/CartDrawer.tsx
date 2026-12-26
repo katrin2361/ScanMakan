@@ -262,15 +262,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               {/* Payment Method */}
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <span className="text-xs font-semibold text-on-surface">Metode Pembayaran</span>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['QRIS', 'Tunai', 'Transfer'] as PaymentMethod[]).map((method) => (
+                <div className="grid grid-cols-2 gap-2">
+                  {(['QRIS', 'Tunai di Outlet'] as PaymentMethod[]).map((method) => (
                     <button
                       key={method}
                       type="button"
                       onClick={() => setPaymentMethod(method)}
-                      className={`py-2 px-2 rounded-[10px] text-xs font-semibold border transition-colors ${
+                      className={`py-2.5 px-3 rounded-[10px] text-xs font-semibold border transition-colors ${
                         paymentMethod === method
                           ? 'border-primary bg-surface-low text-primary'
                           : 'border-outline-variant bg-surface-lowest text-on-surface-variant hover:bg-surface-low'
@@ -280,6 +280,41 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </button>
                   ))}
                 </div>
+
+                {paymentMethod === 'QRIS' && (
+                  <div className="mt-1 bg-surface-low border border-outline-variant rounded-xl p-3.5 flex flex-col items-center gap-2 text-center">
+                    {settings.qrisImage ? (
+                      <>
+                        <p className="text-xs font-semibold text-on-surface">
+                          Scan QRIS {settings.outletName}
+                        </p>
+                        <div className="bg-white p-2.5 rounded-xl border border-outline-variant">
+                          <img
+                            src={settings.qrisImage}
+                            alt={`QRIS pembayaran ${settings.outletName}`}
+                            className="w-44 h-44 object-contain"
+                          />
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant">
+                          A/N {settings.ownerName} · Nominal{' '}
+                          <strong className="text-primary tabular-nums">{formatRp(total)}</strong>
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-xs text-on-surface-variant leading-relaxed">
+                        Gambar QRIS belum diunggah oleh pemilik usaha. Silakan bayar langsung di
+                        kasir atau pilih <strong>Tunai di Outlet</strong>.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {paymentMethod === 'Tunai di Outlet' && (
+                  <p className="text-[11px] text-on-surface-variant bg-surface-low border border-outline-variant/70 rounded-[10px] px-3 py-2">
+                    Silakan lakukan pembayaran tunai langsung di kasir outlet setelah pesanan
+                    dikonfirmasi.
+                  </p>
+                )}
               </div>
 
               {/* Promo Code */}

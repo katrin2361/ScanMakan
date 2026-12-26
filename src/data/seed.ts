@@ -227,7 +227,7 @@ export const INITIAL_ORDERS: Order[] = [
     tableName: 'Takeaway',
     mode: 'takeaway',
     customerName: 'Nadia Larasati',
-    paymentMethod: 'Transfer',
+    paymentMethod: 'QRIS',
     status: 'baru',
     items: [
       {
@@ -283,7 +283,7 @@ export const INITIAL_ORDERS: Order[] = [
     tableName: 'Meja 03',
     mode: 'dinein',
     customerName: 'Dina Wijaya',
-    paymentMethod: 'Tunai',
+    paymentMethod: 'Tunai di Outlet',
     status: 'siap',
     items: [
       {

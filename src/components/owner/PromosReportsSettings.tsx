@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Download, Moon, Plus, RotateCcw, Sun, Tag, Trash2 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Download, Loader2, Moon, Plus, QrCode, RotateCcw, Sun, Tag, Trash2, Upload } from 'lucide-react';
 import { AccessRequest, Order, OutletSettings, PromoItem, TeamMember, TeamRole } from '../../types';
 import { formatRp, formatTimeId } from '../../utils/format';
+import { compressImageFileToDataUrl } from '../../utils/image';
 import { TeamAccessCard } from './TeamAccessCard';
 
 /* ================= PROMOS ================= */
@@ -223,8 +224,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ orders }) => {
   const totalTax = orders.reduce((s, o) => s + o.tax, 0);
   const netSales = orders.reduce((s, o) => s + o.total, 0);
 
-  const paymentTotals = (['QRIS', 'Tunai', 'Transfer'] as const).map((method) => {
-    const subset = orders.filter((o) => o.paymentMethod === method);
+  const paymentTotals = (['QRIS', 'Tunai di Outlet'] as const).map((method) => {
+    const subset = orders.filter((o) => {
+      const m = o.paymentMethod as string;
+      if (method === 'Tunai di Outlet') return m === 'Tunai di Outlet' || m === 'Tunai';
+      return m === method;
+    });
     return {
       method,
       count: subset.length,
@@ -303,7 +308,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ orders }) => {
             <span>Unduh CSV</span>
           </button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {paymentTotals.map((row) => {
             const pct = netSales > 0 ? Math.round((row.total / netSales) * 100) : 0;
             return (
@@ -418,11 +423,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [resetProfile, setResetProfile] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [uploadingQris, setUploadingQris] = useState(false);
+  const [qrisNotice, setQrisNotice] = useState<{ text: string; ok: boolean } | null>(null);
+  const qrisInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setSavedMsg(true);
     window.setTimeout(() => setSavedMsg(false), 2200);
+  };
+
+  const handleQrisUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingQris(true);
+    setQrisNotice(null);
+    try {
+      const { dataUrl, sizeKb } = await compressImageFileToDataUrl(file, {
+        maxDimension: 820,
+        maxDataUrlLength: 210000,
+        initialQuality: 0.86,
+      });
+      onUpdateSettings({ qrisImage: dataUrl });
+      setQrisNotice({
+        text: `QRIS berhasil diunggah (${sizeKb} KB) dan aktif di halaman pembayaran pelanggan.`,
+        ok: true,
+      });
+    } catch (err) {
+      setQrisNotice({
+        text: err instanceof Error ? err.message : 'Gagal mengunggah gambar QRIS.',
+        ok: false,
+      });
+    } finally {
+      setUploadingQris(false);
+    }
   };
 
   return (
@@ -454,6 +489,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
           <div className="flex flex-col gap-1.5">
+            <label htmlFor="set-owner" className="text-xs font-semibold text-on-surface">
+              Nama Pemilik Usaha
+            </label>
+            <input
+              id="set-owner"
+              type="text"
+              placeholder="Contoh: Ibu Katrin"
+              value={settings.ownerName}
+              onChange={(e) => onUpdateSettings({ ownerName: e.target.value })}
+              className="rounded-[10px] border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="set-hours" className="text-xs font-semibold text-on-surface">
               Jam Buka
             </label>
@@ -465,19 +516,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="rounded-[10px] border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="set-address" className="text-xs font-semibold text-on-surface">
-            Alamat Lengkap
-          </label>
-          <input
-            id="set-address"
-            type="text"
-            value={settings.address}
-            onChange={(e) => onUpdateSettings({ address: e.target.value })}
-            className="rounded-[10px] border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="set-address" className="text-xs font-semibold text-on-surface">
+              Alamat Lengkap
+            </label>
+            <input
+              id="set-address"
+              type="text"
+              value={settings.address}
+              onChange={(e) => onUpdateSettings({ address: e.target.value })}
+              className="rounded-[10px] border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
         </div>
 
         <div className="border-t border-outline-variant/60 pt-4 flex flex-col gap-3">
@@ -541,6 +591,102 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Owner QRIS Upload Card */}
+      <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
+            <QrCode size={18} className="text-primary" />
+            <span>QRIS Pemilik Usaha</span>
+          </h2>
+          <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Unggah gambar kode QRIS Anda agar otomatis muncul saat pelanggan memilih metode
+            pembayaran <strong>QRIS</strong> di halaman checkout.
+          </p>
+        </div>
+
+        <input
+          ref={qrisInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/*"
+          onChange={(e) => void handleQrisUpload(e)}
+          className="hidden"
+        />
+
+        {settings.qrisImage ? (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-surface-low border border-outline-variant">
+            <div className="bg-white p-2.5 rounded-xl border border-outline-variant shrink-0 self-start">
+              <img
+                src={settings.qrisImage}
+                alt={`QRIS ${settings.outletName}`}
+                className="w-36 h-36 object-contain"
+              />
+            </div>
+            <div className="flex flex-col gap-2 min-w-0">
+              <p className="text-sm font-semibold text-on-surface">{settings.outletName}</p>
+              <p className="text-xs text-on-surface-variant">
+                Pemilik: {settings.ownerName}
+              </p>
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
+                <button
+                  type="button"
+                  disabled={uploadingQris}
+                  onClick={() => qrisInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-surface-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container"
+                >
+                  <Upload size={14} />
+                  <span>Ganti QRIS</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateSettings({ qrisImage: null });
+                    setQrisNotice({ text: 'Gambar QRIS dihapus.', ok: true });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-semibold text-error hover:bg-error-container/50"
+                >
+                  <Trash2 size={14} />
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={uploadingQris}
+            onClick={() => qrisInputRef.current?.click()}
+            className="w-full flex flex-col items-center justify-center gap-2 px-4 py-7 rounded-xl border border-dashed border-outline-variant bg-surface-low hover:border-primary/70 hover:bg-surface-container/60 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            {uploadingQris ? (
+              <Loader2 size={24} className="text-primary animate-spin" />
+            ) : (
+              <QrCode size={24} className="text-primary" />
+            )}
+            <div className="text-center">
+              <p className="text-sm font-semibold text-on-surface">
+                {uploadingQris ? 'Memproses gambar QRIS...' : 'Upload Gambar QRIS'}
+              </p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Format JPG, PNG, atau WebP · Pastikan kode QR terlihat jelas
+              </p>
+            </div>
+          </button>
+        )}
+
+        {qrisNotice && (
+          <p
+            role="status"
+            className={`text-xs font-semibold rounded-[10px] px-3.5 py-2.5 ${
+              qrisNotice.ok
+                ? 'text-on-secondary-container bg-secondary-container/70'
+                : 'text-error bg-error-container/50'
+            }`}
+          >
+            {qrisNotice.text}
+          </p>
+        )}
+      </section>
 
       {/* Multi-User Team & Access Control (Super Owner only) */}
       <TeamAccessCard

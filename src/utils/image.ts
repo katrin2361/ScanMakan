@@ -1,9 +1,13 @@
-const MAX_DIMENSION = 520;
-const MAX_DATA_URL_LENGTH = 160000;
+const DEFAULT_MAX_DIMENSION = 520;
+const DEFAULT_MAX_DATA_URL_LENGTH = 160000;
 
 export async function compressImageFileToDataUrl(
-  file: File
+  file: File,
+  options?: { maxDimension?: number; maxDataUrlLength?: number; initialQuality?: number }
 ): Promise<{ dataUrl: string; sizeKb: number }> {
+  const maxDimension = options?.maxDimension ?? DEFAULT_MAX_DIMENSION;
+  const maxDataUrlLength = options?.maxDataUrlLength ?? DEFAULT_MAX_DATA_URL_LENGTH;
+
   if (!file.type.startsWith('image/')) {
     throw new Error('Pilih file gambar (JPG, PNG, atau WebP).');
   }
@@ -25,7 +29,7 @@ export async function compressImageFileToDataUrl(
     image.src = rawDataUrl;
   });
 
-  const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
+  const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
   let width = Math.max(1, Math.round(img.width * scale));
   let height = Math.max(1, Math.round(img.height * scale));
 
@@ -35,7 +39,7 @@ export async function compressImageFileToDataUrl(
     throw new Error('Browser tidak mendukung pemrosesan gambar.');
   }
 
-  let quality = 0.8;
+  let quality = options?.initialQuality ?? 0.8;
   let dataUrl = '';
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
@@ -45,16 +49,16 @@ export async function compressImageFileToDataUrl(
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
     dataUrl = canvas.toDataURL('image/jpeg', quality);
-    if (dataUrl.length <= MAX_DATA_URL_LENGTH) {
+    if (dataUrl.length <= maxDataUrlLength) {
       break;
     }
     quality = Math.max(0.45, quality - 0.1);
-    width = Math.max(240, Math.round(width * 0.82));
-    height = Math.max(240, Math.round(height * 0.82));
+    width = Math.max(240, Math.round(width * 0.84));
+    height = Math.max(240, Math.round(height * 0.84));
   }
 
-  if (dataUrl.length > 195000) {
-    throw new Error('Foto masih terlalu besar setelah dikompres. Coba foto lain.');
+  if (dataUrl.length > 245000) {
+    throw new Error('Gambar masih terlalu besar setelah dikompres. Coba file lain.');
   }
 
   const approxBytes = Math.round((dataUrl.length * 3) / 4);

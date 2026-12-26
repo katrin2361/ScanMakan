@@ -59,7 +59,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'brandName', 'outletName', 'ownerName', 'ownerRole',
           'address', 'openHours', 'taxEnabled', 'taxRate',
-          'autoConfirmQr', 'darkMode', 'updatedAt'
+          'autoConfirmQr', 'darkMode', 'qrisImage', 'updatedAt'
         ])
         && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
         && data.outletName is string && data.outletName.size() >= 1 && data.outletName.size() <= 120
@@ -71,6 +71,7 @@ service cloud.firestore {
         && data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 30
         && data.autoConfirmQr is bool
         && data.darkMode is bool
+        && (!('qrisImage' in data) || data.qrisImage == null || (data.qrisImage is string && data.qrisImage.size() <= 250000))
         && (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
@@ -166,7 +167,7 @@ service cloud.firestore {
         && data.tableName is string && data.tableName.size() >= 1 && data.tableName.size() <= 60
         && data.mode in ['dinein', 'takeaway']
         && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80
-        && data.paymentMethod in ['QRIS', 'Tunai', 'Transfer']
+        && data.paymentMethod in ['QRIS', 'Tunai di Outlet', 'Tunai', 'Transfer']
         && data.status in ['baru', 'diproses', 'siap', 'selesai']
         && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
         && data.items[0] is map
@@ -243,7 +244,7 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'brandName', 'outletName', 'ownerName', 'ownerRole',
           'address', 'openHours', 'taxEnabled', 'taxRate',
-          'autoConfirmQr', 'darkMode', 'updatedAt'
+          'autoConfirmQr', 'darkMode', 'qrisImage', 'updatedAt'
         ]);
       allow delete: if false;
     }

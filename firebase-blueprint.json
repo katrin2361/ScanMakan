@@ -15,6 +15,7 @@
         "taxRate": { "type": "number" },
         "autoConfirmQr": { "type": "boolean" },
         "darkMode": { "type": "boolean" },
+        "qrisImage": { "type": "string", "maxLength": 250000 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
@@ -115,7 +116,7 @@
         "tableName": { "type": "string", "minLength": 1, "maxLength": 60 },
         "mode": { "type": "string", "enum": ["dinein", "takeaway"] },
         "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "paymentMethod": { "type": "string", "enum": ["QRIS", "Tunai", "Transfer"] },
+        "paymentMethod": { "type": "string", "enum": ["QRIS", "Tunai di Outlet", "Tunai", "Transfer"] },
         "status": { "type": "string", "enum": ["baru", "diproses", "siap", "selesai"] },
         "items": { "type": "array" },
         "subtotal": { "type": "number" },

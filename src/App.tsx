@@ -563,9 +563,13 @@ export default function App() {
           if (settingsTimerRef.current !== null) {
             window.clearTimeout(settingsTimerRef.current);
           }
-          settingsTimerRef.current = window.setTimeout(() => {
+          if ('qrisImage' in patch) {
             void saveOutletSettings(next);
-          }, 800);
+          } else {
+            settingsTimerRef.current = window.setTimeout(() => {
+              void saveOutletSettings(next);
+            }, 800);
+          }
         }
         return next;
       });
