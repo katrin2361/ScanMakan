@@ -11,7 +11,15 @@ export type DashboardSection =
 
 export type OrderMode = 'dinein' | 'takeaway';
 
-export type MenuCategory = 'lauk' | 'minuman' | 'sayur';
+export type MenuCategory = string;
+
+export interface CategoryItem {
+  id: string;
+  label: string;
+  order: number;
+  isDrink?: boolean;
+  isDefault?: boolean;
+}
 
 export interface VariantOption {
   id: string;

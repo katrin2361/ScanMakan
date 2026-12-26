@@ -91,12 +91,12 @@ service cloud.firestore {
         && data.id is string && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 60
-        && data.category in ['lauk', 'minuman', 'sayur']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40 && data.category.matches('^[a-z0-9_\\-]+$')
         && data.price is number && data.price >= 0 && data.price <= 10000000
         && data.description is string && data.description.size() <= 400
         && data.shortMeta is string && data.shortMeta.size() <= 80
         && (!('allergen' in data) || (data.allergen is string && data.allergen.size() <= 200))
-        && (!('image' in data) || (data.image is string && data.image.size() <= 300))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 200000))
         && data.available is bool
         && data.tags is list && data.tags.size() <= 10
         && (data.tags.size() == 0 || data.tags[0] is string)
@@ -106,6 +106,16 @@ service cloud.firestore {
         && data.spiceLevels is list && data.spiceLevels.size() <= 10
         && data.addons is list && data.addons.size() <= 20
         && data.quickNotes is list && data.quickNotes.size() <= 15;
+    }
+
+    // Validation Blueprint: MenuCategory
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'label', 'order'])
+        && data.keys().hasOnly(['id', 'label', 'order', 'isDrink'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 40 && data.id.matches('^[a-z0-9_\\-]+$')
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 40
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && (!('isDrink' in data) || data.isDrink is bool);
     }
 
     // Validation Blueprint: PromoItem
@@ -200,6 +210,17 @@ service cloud.firestore {
         )
       );
       allow delete: if isOwnerAdmin() && isValidId(tableId);
+    }
+
+    // Menu Categories (public read for customer portal tabs; owner manages)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isOwnerAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isOwnerAdmin() && isValidId(categoryId) && isValidCategory(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'order', 'isDrink']);
+      allow delete: if isOwnerAdmin() && isValidId(categoryId);
     }
 
     // Menu Catalog

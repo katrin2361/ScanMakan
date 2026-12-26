@@ -1,34 +1,42 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, Trash2 } from 'lucide-react';
-import { MenuCategory, MenuItem } from '../../types';
+import { Plus, Search, Tag, Trash2 } from 'lucide-react';
+import { CategoryItem, MenuCategory, MenuItem } from '../../types';
 import { formatRp } from '../../utils/format';
 import { FoodImage } from '../FoodImage';
+import { CategoryManagerModal } from './CategoryManagerModal';
 
 interface MenuStockViewProps {
   menu: MenuItem[];
+  categories: CategoryItem[];
   onToggleAvailability: (id: string) => void;
   onDeleteMenu: (id: string) => void;
   onUpdatePrice: (id: string, price: number) => void;
   onOpenAddMenu: () => void;
+  onAddCategory: (category: CategoryItem) => Promise<void> | void;
+  onDeleteCategory: (id: string) => Promise<void> | void;
 }
-
-const CAT_LABEL: Record<MenuCategory, string> = {
-  lauk: 'Lauk Utama',
-  minuman: 'Minuman',
-  sayur: 'Sayur & Sambal',
-};
 
 export const MenuStockView: React.FC<MenuStockViewProps> = ({
   menu,
+  categories,
   onToggleAvailability,
   onDeleteMenu,
   onUpdatePrice,
   onOpenAddMenu,
+  onAddCategory,
+  onDeleteCategory,
 }) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'semua' | MenuCategory>('semua');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState('');
+  const [catManagerOpen, setCatManagerOpen] = useState(false);
+
+  const catLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    categories.forEach((c) => map.set(c.id, c.label));
+    return map;
+  }, [categories]);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -69,27 +77,30 @@ export const MenuStockView: React.FC<MenuStockViewProps> = ({
             />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            {(
-              [
-                { id: 'semua', label: 'Semua' },
-                { id: 'lauk', label: 'Lauk Utama' },
-                { id: 'minuman', label: 'Minuman' },
-                { id: 'sayur', label: 'Sayur & Sambal' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setCategory(opt.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
-                  category === opt.id
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container text-on-surface-variant hover:bg-surface-high'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            {[{ id: 'semua', label: 'Semua' }, ...categories.map((c) => ({ id: c.id, label: c.label }))].map(
+              (opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setCategory(opt.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                    category === opt.id
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface-container text-on-surface-variant hover:bg-surface-high'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => setCatManagerOpen(true)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-dashed border-outline-variant bg-surface-lowest text-xs font-semibold text-primary hover:border-primary/70 whitespace-nowrap"
+            >
+              <Tag size={12} />
+              <span>+ Kategori</span>
+            </button>
           </div>
         </div>
 
@@ -143,7 +154,7 @@ export const MenuStockView: React.FC<MenuStockViewProps> = ({
                     </div>
                   </td>
                   <td className="py-3 px-4 text-xs text-on-surface-variant whitespace-nowrap">
-                    {CAT_LABEL[item.category]}
+                    {catLabelMap.get(item.category) ?? item.category}
                   </td>
                   <td className="py-3 px-4 text-right whitespace-nowrap">
                     {editingId === item.id ? (
@@ -241,6 +252,14 @@ export const MenuStockView: React.FC<MenuStockViewProps> = ({
           </table>
         </div>
       </div>
+
+      <CategoryManagerModal
+        open={catManagerOpen}
+        categories={categories}
+        onClose={() => setCatManagerOpen(false)}
+        onAddCategory={onAddCategory}
+        onDeleteCategory={onDeleteCategory}
+      />
     </div>
   );
 };

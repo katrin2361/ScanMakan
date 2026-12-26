@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import {
+  DEFAULT_CATEGORIES,
   INITIAL_MENU,
   INITIAL_ORDERS,
   INITIAL_PROMOS,
@@ -24,6 +25,7 @@ import {
 } from '../data/seed';
 import {
   CartItem,
+  CategoryItem,
   MenuItem,
   Order,
   OrderMode,
@@ -121,6 +123,30 @@ export function subscribeTables(onData: (tables: TableItem[]) => void): () => vo
     },
     (err) => {
       handleFirestoreError(err, OperationType.LIST, 'tables');
+    }
+  );
+}
+
+export function subscribeCategories(onData: (categories: CategoryItem[]) => void): () => void {
+  const q = query(collection(db, 'categories'), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: CategoryItem[] = snap.docs.map((d) => {
+        const data = d.data() as CategoryItem;
+        return {
+          id: data.id || d.id,
+          label: data.label,
+          order: typeof data.order === 'number' ? data.order : 10,
+          isDrink: Boolean(data.isDrink),
+          isDefault: false,
+        };
+      });
+      list.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+      onData(list);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, 'categories');
     }
   );
 }
@@ -305,6 +331,34 @@ export async function incrementTableScanInDb(table: TableItem): Promise<void> {
   }
 }
 
+/* ==================== CATEGORY MUTATIONS ==================== */
+
+export async function addCategoryInDb(cat: CategoryItem): Promise<void> {
+  const docId = cat.id.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  if (!docId) return;
+  try {
+    await setDoc(
+      doc(db, 'categories', docId),
+      stripUndefined({
+        id: docId,
+        label: clampStr(cat.label, 40),
+        order: Math.max(0, Math.min(1000, Math.round(cat.order))),
+        isDrink: Boolean(cat.isDrink),
+      })
+    );
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, `categories/${docId}`);
+  }
+}
+
+export async function deleteCategoryInDb(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'categories', id));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `categories/${id}`);
+  }
+}
+
 /* ==================== MENU MUTATIONS ==================== */
 
 function sanitizeMenuPayload(item: MenuItem): Record<string, unknown> {
@@ -312,12 +366,12 @@ function sanitizeMenuPayload(item: MenuItem): Record<string, unknown> {
     id: clampStr(item.id.replace(/[^a-zA-Z0-9_-]/g, ''), 80),
     name: clampStr(item.name, 120),
     shortName: clampStr(item.shortName || item.name, 60),
-    category: item.category,
+    category: clampStr(item.category.toLowerCase().replace(/[^a-z0-9_-]/g, ''), 40) || 'lauk',
     price: Math.max(0, Math.min(10000000, Math.round(item.price))),
     description: clampStr(item.description || '', 400),
     shortMeta: clampStr(item.shortMeta || '', 80),
     allergen: item.allergen ? clampStr(item.allergen, 200) : undefined,
-    image: item.image ? clampStr(item.image, 300) : undefined,
+    image: item.image ? item.image.slice(0, 200000) : undefined,
     available: Boolean(item.available),
     tags: item.tags.slice(0, 10),
     featured: item.featured,
@@ -566,6 +620,7 @@ export async function resetSystemInFirestore(
   try {
     await deleteCollectionInChunks('tables');
     await deleteCollectionInChunks('menu');
+    await deleteCollectionInChunks('categories');
     await deleteCollectionInChunks('orders');
     await deleteCollectionInChunks('promos');
     if (resetProfile) {
@@ -604,6 +659,18 @@ export async function seedDemoDataInFirestore(): Promise<void> {
           occupied: t.occupied,
           orderId: t.orderId ?? null,
           scans: t.scans,
+        })
+      );
+    });
+
+    DEFAULT_CATEGORIES.forEach((c) => {
+      batch.set(
+        doc(db, 'categories', c.id),
+        stripUndefined({
+          id: c.id,
+          label: c.label,
+          order: c.order,
+          isDrink: Boolean(c.isDrink),
         })
       );
     });

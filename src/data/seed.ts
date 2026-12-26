@@ -1,5 +1,6 @@
 import {
   AddonOption,
+  CategoryItem,
   MenuItem,
   Order,
   OutletSettings,
@@ -14,6 +15,12 @@ export const IMAGES = {
   tehTalua: '/src/assets/images/teh_talua_1798267662663.jpg',
   esJerukNipis: '/src/assets/images/es_jeruk_nipis_1798267663318.jpg',
 };
+
+export const DEFAULT_CATEGORIES: CategoryItem[] = [
+  { id: 'lauk', label: 'Lauk Utama', order: 1, isDrink: false, isDefault: true },
+  { id: 'minuman', label: 'Minuman', order: 2, isDrink: true, isDefault: true },
+  { id: 'sayur', label: 'Sayur & Sambal', order: 3, isDrink: false, isDefault: true },
+];
 
 export const TABLE_AREAS = [
   'Area Depan',

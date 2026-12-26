@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { Loader2, Menu, Plus, RefreshCw, Smartphone } from 'lucide-react';
 import { auth, OWNER_EMAIL } from './firebase';
-import { INITIAL_SETTINGS } from './data/seed';
+import { DEFAULT_CATEGORIES, INITIAL_SETTINGS } from './data/seed';
 import {
+  addCategoryInDb,
   addMenuInDb,
   addPromoInDb,
   addTablesBatch,
   clearTableOccupancyInDb,
+  deleteCategoryInDb,
   deleteMenuInDb,
   deletePromoInDb,
   deleteTableInDb,
@@ -15,6 +17,7 @@ import {
   resetSystemInFirestore,
   saveOutletSettings,
   seedDemoDataInFirestore,
+  subscribeCategories,
   subscribeMenu,
   subscribeOrders,
   subscribeOutletSettings,
@@ -31,6 +34,7 @@ import {
 import {
   AppView,
   CartItem,
+  CategoryItem,
   DashboardSection,
   MenuItem,
   Order,
@@ -114,12 +118,28 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
 
   const [tables, setTables] = useState<TableItem[]>([]);
+  const [customCategories, setCustomCategories] = useState<CategoryItem[]>([]);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [promos, setPromos] = useState<PromoItem[]>([]);
   const [settings, setSettings] = useState<OutletSettings>(INITIAL_SETTINGS);
   const [settingsLoadedFromDb, setSettingsLoadedFromDb] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
+
+  const categories = useMemo<CategoryItem[]>(() => {
+    const map = new Map<string, CategoryItem>();
+    DEFAULT_CATEGORIES.forEach((c) => map.set(c.id, c));
+    customCategories.forEach((c) => {
+      if (map.has(c.id)) {
+        map.set(c.id, { ...c, isDefault: true });
+      } else {
+        map.set(c.id, { ...c, isDefault: false });
+      }
+    });
+    return Array.from(map.values()).sort(
+      (a, b) => a.order - b.order || a.label.localeCompare(b.label)
+    );
+  }, [customCategories]);
 
   const [cart, setCart] = useState<CartItem[]>(() => loadCart());
   const [lastOrderDocId, setLastOrderDocId] = useState<string | null>(() => loadLastOrderDocId());
@@ -220,6 +240,10 @@ export default function App() {
       markSettled();
     });
 
+    const unsubCategories = subscribeCategories((list) => {
+      setCustomCategories(list);
+    });
+
     const unsubMenu = subscribeMenu((list) => {
       setMenu(list);
       markSettled();
@@ -232,6 +256,7 @@ export default function App() {
     return () => {
       unsubSettings();
       unsubTables();
+      unsubCategories();
       unsubMenu();
       unsubPromos();
     };
@@ -332,6 +357,15 @@ export default function App() {
     },
     [tables]
   );
+
+  // Category handlers
+  const handleAddCategory = useCallback(async (category: CategoryItem) => {
+    await addCategoryInDb(category);
+  }, []);
+
+  const handleDeleteCategory = useCallback(async (id: string) => {
+    await deleteCategoryInDb(id);
+  }, []);
 
   // Menu handlers
   const handleAddMenu = useCallback((item: MenuItem) => {
@@ -524,6 +558,7 @@ export default function App() {
     return (
       <CustomerPortal
         menu={menu}
+        categories={categories}
         tables={tables}
         promos={promos}
         trackedOrder={trackedOrder}
@@ -641,10 +676,13 @@ export default function App() {
           {activeSection === 'menu' && (
             <MenuStockView
               menu={menu}
+              categories={categories}
               onToggleAvailability={handleToggleAvailability}
               onDeleteMenu={handleDeleteMenu}
               onUpdatePrice={handleUpdateMenuPrice}
               onOpenAddMenu={() => setAddMenuOpen(true)}
+              onAddCategory={handleAddCategory}
+              onDeleteCategory={handleDeleteCategory}
             />
           )}
 
@@ -685,8 +723,10 @@ export default function App() {
 
       <AddMenuModal
         open={addMenuOpen}
+        categories={categories}
         onClose={() => setAddMenuOpen(false)}
         onSave={handleAddMenu}
+        onAddCategory={handleAddCategory}
       />
     </div>
   );

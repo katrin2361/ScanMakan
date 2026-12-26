@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   CartItem,
+  CategoryItem,
   MenuCategory,
   MenuItem,
   Order,
@@ -31,6 +32,7 @@ import { MenuDetailView } from './MenuDetailView';
 
 interface CustomerPortalProps {
   menu: MenuItem[];
+  categories: CategoryItem[];
   tables: TableItem[];
   promos: PromoItem[];
   trackedOrder: Order | null;
@@ -67,6 +69,7 @@ const ORDER_STEPS: Array<{ key: Order['status']; label: string }> = [
 
 export const CustomerPortal: React.FC<CustomerPortalProps> = ({
   menu,
+  categories,
   tables,
   promos,
   trackedOrder,
@@ -426,32 +429,27 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
                   role="tablist"
                   aria-label="Kategori Menu"
                 >
-                  {(
-                    [
-                      { id: 'semua', label: 'Semua' },
-                      { id: 'lauk', label: 'Lauk Utama' },
-                      { id: 'minuman', label: 'Minuman' },
-                      { id: 'sayur', label: 'Sayur & Sambal' },
-                    ] as const
-                  ).map((cat) => {
-                    const active = activeCategory === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveCategory(cat.id)}
-                        className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-primary text-on-primary'
-                            : 'bg-surface-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-low'
-                        }`}
-                      >
-                        {cat.label}
-                      </button>
-                    );
-                  })}
+                  {[{ id: 'semua', label: 'Semua' }, ...categories.map((c) => ({ id: c.id, label: c.label }))].map(
+                    (cat) => {
+                      const active = activeCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveCategory(cat.id)}
+                          className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-primary text-on-primary'
+                              : 'bg-surface-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-low'
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
               </section>
 
