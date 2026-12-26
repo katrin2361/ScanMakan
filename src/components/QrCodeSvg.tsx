@@ -1,73 +1,76 @@
 import React, { useMemo } from 'react';
-import { buildQrMatrix } from '../utils/format';
+import QRCode from 'qrcode';
 
 interface QrCodeSvgProps {
-  seed: number;
+  value: string;
   size?: number;
   label?: string;
 }
 
 export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
-  seed,
+  value,
   size = 72,
   label = 'QR Code',
 }) => {
-  const { grid, modules } = useMemo(() => buildQrMatrix(seed), [seed]);
-  const cell = Math.max(2, Math.floor(size / grid));
-  const total = grid * cell;
+  const { modules, moduleCount, pathData } = useMemo(() => {
+    const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
+    const count = qr.modules.size;
+    const data = qr.modules.data;
+    const parts: string[] = [];
 
-  const renderFinder = (ox: number, oy: number, key: string) => (
-    <g key={key}>
-      <rect
-        x={ox}
-        y={oy}
-        width={7 * cell}
-        height={7 * cell}
-        rx={Math.max(1.5, cell * 0.4)}
-        fill="#1F1B17"
-      />
-      <rect
-        x={ox + cell}
-        y={oy + cell}
-        width={5 * cell}
-        height={5 * cell}
-        rx={Math.max(1, cell * 0.25)}
-        fill="#FFFFFF"
-      />
-      <rect
-        x={ox + 2 * cell}
-        y={oy + 2 * cell}
-        width={3 * cell}
-        height={3 * cell}
-        rx={Math.max(0.75, cell * 0.2)}
-        fill="#9B2F00"
-      />
-    </g>
-  );
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (data[r * count + c]) {
+          parts.push(`M${c},${r}h1v1h-1z`);
+        }
+      }
+    }
+
+    return {
+      modules: count,
+      moduleCount: count,
+      pathData: parts.join(''),
+    };
+  }, [value]);
+
+  const margin = 2;
+  const viewSize = modules + margin * 2;
 
   return (
     <svg
-      width={total}
-      height={total}
-      viewBox={`0 0 ${total} ${total}`}
+      width={size}
+      height={size}
+      viewBox={`${-margin} ${-margin} ${viewSize} ${viewSize}`}
+      shapeRendering="crispEdges"
       role="img"
       aria-label={label}
-      className="block rounded-[3px] bg-white"
+      data-modules={moduleCount}
+      className="block bg-white"
     >
-      <rect x={0} y={0} width={total} height={total} fill="#FFFFFF" />
-      {renderFinder(0, 0, 'tl')}
-      {renderFinder((grid - 7) * cell, 0, 'tr')}
-      {renderFinder(0, (grid - 7) * cell, 'bl')}
-      {modules.map(({ r, c }) => (
-        <rect
-          key={`${r}-${c}`}
-          x={c * cell}
-          y={r * cell}
-          width={cell}
-          height={cell}
-          fill="#1F1B17"
-        />
-      ))}
+      <rect
+        x={-margin}
+        y={-margin}
+        width={viewSize}
+        height={viewSize}
+        fill="#FFFFFF"
+      />
+      <path d={pathData} fill="#1F1B17" />
     </svg>
   );
 };
+
+export async function downloadQrPng(value: string, filename: string): Promise<void> {
+  const dataUrl = await QRCode.toDataURL(value, {
+    width: 1024,
+    margin: 3,
+    errorCorrectionLevel: 'M',
+    color: {
+      dark: '#1F1B17',
+      light: '#FFFFFF',
+    },
+  });
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = filename;
+  link.click();
+}

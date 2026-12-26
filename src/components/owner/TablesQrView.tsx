@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Printer,
   QrCode,
@@ -16,7 +17,7 @@ import {
 import { OrderMode, TableItem } from '../../types';
 import { TABLE_AREAS } from '../../data/seed';
 import { getTableQrUrl, padTableCode } from '../../utils/format';
-import { QrCodeSvg } from '../QrCodeSvg';
+import { QrCodeSvg, downloadQrPng } from '../QrCodeSvg';
 
 interface TablesQrViewProps {
   tables: TableItem[];
@@ -552,7 +553,7 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
                     <div className="flex items-center gap-3 bg-surface-low rounded-[12px] p-2.5 border border-outline-variant/80">
                       <div className="bg-white p-1.5 rounded-[8px] border border-outline-variant/60 shrink-0">
                         <QrCodeSvg
-                          seed={parseInt(t.code, 10) || t.id}
+                          value={getTableQrUrl(t.code, t.mode)}
                           size={72}
                           label={`QR Code ${t.name}`}
                         />
@@ -658,16 +659,19 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
               <span className="text-xs font-semibold text-primary">{outletName}</span>
               <div className="bg-white p-3 rounded-[12px] border border-outline-variant">
                 <QrCodeSvg
-                  seed={parseInt(modalTable.code, 10) || modalTable.id}
-                  size={160}
+                  value={getTableQrUrl(modalTable.code, modalTable.mode)}
+                  size={188}
                   label={`Kartu QR ${modalTable.name}`}
                 />
               </div>
               <p className="font-display text-xl font-bold text-on-surface uppercase tracking-wide tabular-nums">
                 {modalTable.name}
               </p>
-              <p className="text-xs text-on-surface-variant max-w-[240px]">
+              <p className="text-xs text-on-surface-variant max-w-[260px]">
                 Scan QR dengan kamera HP untuk langsung melihat menu &amp; memesan dari meja ini.
+              </p>
+              <p className="font-mono text-[10px] text-on-surface-variant break-all max-w-[280px] opacity-80">
+                {getTableQrUrl(modalTable.code, modalTable.mode)}
               </p>
             </div>
 
@@ -693,15 +697,30 @@ export const TablesQrView: React.FC<TablesQrViewProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-outline-variant/60">
-              <button
-                type="button"
-                onClick={handlePrintCard}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
-              >
-                <Printer size={14} />
-                <span>Cetak Kartu Meja</span>
-              </button>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/60 flex-wrap">
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadQrPng(
+                      getTableQrUrl(modalTable.code, modalTable.mode),
+                      `QR-${modalTable.name.replace(/\s+/g, '-')}.png`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                >
+                  <Download size={14} />
+                  <span>Unduh PNG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrintCard}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                >
+                  <Printer size={14} />
+                  <span>Cetak</span>
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => {
