@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Download, Moon, Plus, RotateCcw, Sun, Tag, Trash2 } from 'lucide-react';
-import { Order, OutletSettings, PromoItem } from '../../types';
+import { AccessRequest, Order, OutletSettings, PromoItem, TeamMember, TeamRole } from '../../types';
 import { formatRp, formatTimeId } from '../../utils/format';
+import { TeamAccessCard } from './TeamAccessCard';
 
 /* ================= PROMOS ================= */
 
@@ -388,16 +389,30 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ orders }) => {
 
 interface SettingsViewProps {
   settings: OutletSettings;
+  isSuperOwner: boolean;
+  teamMembers: TeamMember[];
+  accessRequests: AccessRequest[];
   onUpdateSettings: (patch: Partial<OutletSettings>) => void;
   onResetSystem: (resetProfile: boolean) => void;
   onLoadDemoData: () => void;
+  onAddTeamMember: (member: TeamMember) => Promise<void>;
+  onRemoveTeamMember: (email: string) => Promise<void>;
+  onApproveAccessRequest: (request: AccessRequest, role: TeamRole) => Promise<void>;
+  onRejectAccessRequest: (uid: string) => Promise<void>;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
+  isSuperOwner,
+  teamMembers,
+  accessRequests,
   onUpdateSettings,
   onResetSystem,
   onLoadDemoData,
+  onAddTeamMember,
+  onRemoveTeamMember,
+  onApproveAccessRequest,
+  onRejectAccessRequest,
 }) => {
   const [savedMsg, setSavedMsg] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -526,6 +541,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Multi-User Team & Access Control (Super Owner only) */}
+      <TeamAccessCard
+        teamMembers={teamMembers}
+        accessRequests={accessRequests}
+        isSuperOwner={isSuperOwner}
+        onAddMember={onAddTeamMember}
+        onRemoveMember={onRemoveTeamMember}
+        onApproveRequest={onApproveAccessRequest}
+        onRejectRequest={onRejectAccessRequest}
+      />
 
       {/* Reset & System Data Card */}
       <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">

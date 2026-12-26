@@ -24,6 +24,7 @@ import {
   INITIAL_TABLES,
 } from '../data/seed';
 import {
+  AccessRequest,
   CartItem,
   CategoryItem,
   MenuItem,
@@ -34,6 +35,8 @@ import {
   PaymentMethod,
   PromoItem,
   TableItem,
+  TeamMember,
+  TeamRole,
 } from '../types';
 
 const SETTINGS_DOC_PATH = 'settings/outlet';
@@ -725,3 +728,177 @@ export async function seedDemoDataInFirestore(): Promise<void> {
     handleFirestoreError(err, OperationType.WRITE, 'demo-seed');
   }
 }
+
+/* ==================== MULTI-USER TEAM & ACCESS REQUESTS ==================== */
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function subscribeOwnAuthorization(
+  email: string,
+  onData: (member: TeamMember | null) => void
+): () => void {
+  const safeEmail = normalizeEmail(email);
+  if (!safeEmail || !safeEmail.includes('@')) {
+    onData(null);
+    return () => {};
+  }
+  return onSnapshot(
+    doc(db, 'authorized_emails', safeEmail),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      const data = snap.data() as Partial<TeamMember>;
+      onData({
+        email: data.email || safeEmail,
+        name: data.name || safeEmail.split('@')[0],
+        role: (data.role as TeamRole) || 'kasir',
+      });
+    },
+    (err) => {
+      console.warn('Authorization check failed:', err);
+      onData(null);
+    }
+  );
+}
+
+export function subscribeOwnAccessRequest(
+  uid: string,
+  onData: (req: AccessRequest | null) => void
+): () => void {
+  if (!uid) {
+    onData(null);
+    return () => {};
+  }
+  return onSnapshot(
+    doc(db, 'access_requests', uid),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      onData(snap.data() as AccessRequest);
+    },
+    (err) => {
+      console.warn('Access request listener failed:', err);
+      onData(null);
+    }
+  );
+}
+
+export function subscribeTeamMembers(
+  onData: (members: TeamMember[]) => void
+): () => void {
+  const q = query(collection(db, 'authorized_emails'), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: TeamMember[] = snap.docs.map((d) => {
+        const data = d.data() as Partial<TeamMember>;
+        return {
+          email: data.email || d.id,
+          name: data.name || d.id,
+          role: (data.role as TeamRole) || 'kasir',
+        };
+      });
+      list.sort((a, b) => a.email.localeCompare(b.email));
+      onData(list);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, 'authorized_emails');
+    }
+  );
+}
+
+export function subscribeAccessRequests(
+  onData: (requests: AccessRequest[]) => void
+): () => void {
+  const q = query(collection(db, 'access_requests'), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: AccessRequest[] = snap.docs.map((d) => d.data() as AccessRequest);
+      onData(list);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, 'access_requests');
+    }
+  );
+}
+
+export async function addTeamMemberInDb(member: TeamMember): Promise<void> {
+  const safeEmail = normalizeEmail(member.email);
+  if (!safeEmail || !/^[^/]+@[^/]+\.[^/]+$/.test(safeEmail)) {
+    throw new Error('Format email tidak valid.');
+  }
+  try {
+    await setDoc(doc(db, 'authorized_emails', safeEmail), {
+      email: safeEmail,
+      name: clampStr(member.name || safeEmail.split('@')[0], 80),
+      role: member.role,
+      addedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, `authorized_emails/${safeEmail}`);
+  }
+}
+
+export async function removeTeamMemberInDb(email: string): Promise<void> {
+  const safeEmail = normalizeEmail(email);
+  try {
+    await deleteDoc(doc(db, 'authorized_emails', safeEmail));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `authorized_emails/${safeEmail}`);
+  }
+}
+
+export async function submitAccessRequestInDb(params: {
+  uid: string;
+  email: string;
+  displayName: string;
+}): Promise<void> {
+  const safeEmail = normalizeEmail(params.email);
+  try {
+    await setDoc(doc(db, 'access_requests', params.uid), {
+      uid: params.uid,
+      email: safeEmail,
+      displayName: clampStr(params.displayName || safeEmail.split('@')[0], 80),
+      status: 'pending',
+      requestedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, `access_requests/${params.uid}`);
+  }
+}
+
+export async function approveAccessRequestInDb(
+  request: AccessRequest,
+  role: TeamRole
+): Promise<void> {
+  const safeEmail = normalizeEmail(request.email);
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'authorized_emails', safeEmail), {
+      email: safeEmail,
+      name: clampStr(request.displayName || safeEmail.split('@')[0], 80),
+      role,
+      addedAt: serverTimestamp(),
+    });
+    batch.delete(doc(db, 'access_requests', request.uid));
+    await batch.commit();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `access_requests/${request.uid}`);
+  }
+}
+
+export async function rejectAccessRequestInDb(uid: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'access_requests', uid));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `access_requests/${uid}`);
+  }
+}
+

@@ -25,13 +25,28 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwnerAdmin() {
+    function isSuperOwner() {
       return isSignedIn()
         && request.auth.token.email_verified == true
-        && (
-          request.auth.token.email == 'katrin2361@gmail.com'
-          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'katrin2361@gmail.com';
+    }
+
+    function isOwnerAdmin() {
+      return isSuperOwner()
+        || (
+          isSignedIn()
+          && request.auth.token.email_verified == true
+          && request.auth.token.email is string
+          && (
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            || exists(/databases/$(database)/documents/authorized_emails/$(request.auth.token.email.lower()))
+          )
         );
+    }
+
+    function isValidEmailDocId(emailId) {
+      return emailId is string && emailId.size() >= 3 && emailId.size() <= 128 && emailId.matches('^[^/]+@[^/]+\\.[^/]+$');
     }
 
     // Validation Blueprint: OutletSettings
@@ -165,10 +180,58 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    // Validation Blueprint: AuthorizedEmail
+    function isValidAuthorizedEmail(data, emailId) {
+      return data.keys().hasAll(['email', 'name', 'role', 'addedAt'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'addedAt'])
+        && data.email is string && data.email == emailId && isValidEmailDocId(data.email)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role in ['owner', 'manajer', 'kasir']
+        && data.addedAt == request.time;
+    }
+
+    // Validation Blueprint: AccessRequest
+    function isValidAccessRequest(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'status', 'requestedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'status', 'requestedAt'])
+        && data.uid is string && data.uid == uid
+        && data.email is string && isValidEmailDocId(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.status == 'pending'
+        && data.requestedAt == request.time;
+    }
+
     // Admins directory (read-only lookup by owner)
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
       allow list, create, update, delete: if false;
+    }
+
+    // Authorized team emails (managed exclusively by super owner)
+    match /authorized_emails/{emailId} {
+      allow get: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && isValidEmailDocId(emailId)
+        && (request.auth.token.email.lower() == emailId || isSuperOwner());
+      allow list: if isSuperOwner();
+      allow create, update: if isSuperOwner() && isValidEmailDocId(emailId) && isValidAuthorizedEmail(incoming(), emailId);
+      allow delete: if isSuperOwner() && isValidEmailDocId(emailId) && emailId != 'katrin2361@gmail.com';
+    }
+
+    // Pending access requests from Google-signed-in users
+    match /access_requests/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isSuperOwner());
+      allow list: if isSuperOwner();
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.uid == uid
+        && isValidAccessRequest(incoming(), uid)
+        && incoming().email == request.auth.token.email.lower();
+      allow update: if false;
+      allow delete: if isValidId(uid) && (isSuperOwner() || (isSignedIn() && request.auth.uid == uid));
     }
 
     // Outlet Settings (public read for QR portal header & tax calculation)

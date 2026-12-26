@@ -154,6 +154,31 @@
         "isDrink": { "type": "boolean" }
       },
       "required": ["id", "label", "order"]
+    },
+    "AuthorizedEmail": {
+      "title": "AuthorizedEmail",
+      "description": "Email accounts authorized by the super owner to access the management dashboard.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["owner", "manajer", "kasir"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "addedAt"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Dashboard access request submitted by a signed-in Google user pending owner approval.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending"] },
+        "requestedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "status", "requestedAt"]
     }
   },
   "firestore": {
@@ -180,6 +205,14 @@
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/Order" },
       "description": "Real-time customer orders submitted via QR and managed by owner."
+    },
+    "/authorized_emails/{emailId}": {
+      "schema": { "$ref": "#/entities/AuthorizedEmail" },
+      "description": "Authorized dashboard staff and co-owner Google emails managed by super owner."
+    },
+    "/access_requests/{uid}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Pending access requests from signed-in Google accounts awaiting approval."
     }
   }
 }

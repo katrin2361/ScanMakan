@@ -137,3 +137,18 @@ export interface OutletSettings {
   autoConfirmQr: boolean;
   darkMode: boolean;
 }
+
+export type TeamRole = 'owner' | 'manajer' | 'kasir';
+
+export interface TeamMember {
+  email: string;
+  name: string;
+  role: TeamRole;
+}
+
+export interface AccessRequest {
+  uid: string;
+  email: string;
+  displayName: string;
+  status: 'pending';
+}

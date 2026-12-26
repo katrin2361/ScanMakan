@@ -1,20 +1,28 @@
 import React, { useState } from 'react';
 import { signInWithPopup, signOut, User } from 'firebase/auth';
-import { LogOut, ScanLine, ShieldAlert, Smartphone } from 'lucide-react';
-import { auth, googleProvider, OWNER_EMAIL } from '../../firebase';
+import { CheckCircle2, Clock, LogOut, ScanLine, Send, Smartphone, UserPlus } from 'lucide-react';
+import { auth, googleProvider } from '../../firebase';
+import { AccessRequest } from '../../types';
+import { submitAccessRequestInDb } from '../../services/firestoreService';
 
 interface OwnerAuthGateProps {
   user: User | null;
   outletName: string;
+  checkingAccess: boolean;
+  existingRequest: AccessRequest | null;
   onOpenCustomerPortal: () => void;
 }
 
 export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
   user,
   outletName,
+  checkingAccess,
+  existingRequest,
   onOpenCustomerPortal,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const [requestDone, setRequestDone] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleLogin = async () => {
@@ -38,9 +46,25 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
     }
   };
 
-  const wrongAccount = Boolean(
-    user && (user.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase() || !user.emailVerified)
-  );
+  const handleRequestAccess = async () => {
+    if (!user?.email) return;
+    setRequesting(true);
+    setErrorMsg(null);
+    try {
+      await submitAccessRequestInDb({
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || user.email.split('@')[0],
+      });
+      setRequestDone(true);
+    } catch {
+      setErrorMsg('Gagal mengirim permintaan akses. Silakan coba lagi.');
+    } finally {
+      setRequesting(false);
+    }
+  };
+
+  const hasPendingRequest = Boolean(existingRequest || requestDone);
 
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center p-4">
@@ -51,26 +75,59 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
           </div>
           <div>
             <h1 className="font-display text-xl font-bold text-on-surface">
-              Dashboard Pemilik Usaha
+              Dashboard Pengelola
             </h1>
             <p className="text-xs text-on-surface-variant mt-0.5">{outletName}</p>
           </div>
         </div>
 
-        {wrongAccount ? (
-          <div className="bg-error-container/70 border border-error/30 rounded-xl p-4 flex flex-col gap-2 text-center">
-            <div className="flex items-center justify-center gap-1.5 text-error text-xs font-semibold">
-              <ShieldAlert size={15} />
-              <span>Akses Ditolak</span>
-            </div>
-            <p className="text-xs text-on-error-container leading-relaxed">
-              Akun <strong className="font-mono">{user?.email}</strong> tidak terdaftar sebagai
-              pemilik usaha. Silakan masuk dengan akun Google pemilik ({OWNER_EMAIL}).
-            </p>
+        {user ? (
+          <div className="flex flex-col gap-3.5">
+            {checkingAccess ? (
+              <p className="text-xs text-on-surface-variant text-center py-3">
+                Memeriksa hak akses akun...
+              </p>
+            ) : hasPendingRequest ? (
+              <div className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-2 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-primary text-xs font-semibold">
+                  {requestDone ? <CheckCircle2 size={15} /> : <Clock size={15} />}
+                  <span>Menunggu Persetujuan Pemilik</span>
+                </div>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Permintaan akses untuk <strong className="font-mono text-on-surface">{user.email}</strong> telah terkirim. Begitu disetujui pemilik di menu <strong>Pengaturan → Akun Tim</strong>, halaman ini otomatis terbuka.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-surface-low border border-outline-variant rounded-xl p-4 flex flex-col gap-2.5 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-primary text-xs font-semibold">
+                  <UserPlus size={15} />
+                  <span>Akun Belum Terdaftar di Tim</span>
+                </div>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Anda masuk sebagai <strong className="font-mono text-on-surface">{user.email}</strong>. Minta pemilik menambahkan email ini di <strong>Pengaturan → Akun Tim</strong>, atau ajukan akses langsung dari tombol di bawah.
+                </p>
+                <button
+                  type="button"
+                  disabled={requesting}
+                  onClick={() => void handleRequestAccess()}
+                  className="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container disabled:opacity-60"
+                >
+                  <Send size={14} />
+                  <span>{requesting ? 'Mengirim permintaan...' : 'Ajukan Akses Pengelola'}</span>
+                </button>
+              </div>
+            )}
+
+            {errorMsg && (
+              <p className="text-xs font-medium text-error text-center bg-error-container/50 rounded-lg px-3 py-2">
+                {errorMsg}
+              </p>
+            )}
+
             <button
               type="button"
               onClick={() => void signOut(auth)}
-              className="mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[10px] bg-surface-lowest border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-surface-container border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-high"
             >
               <LogOut size={14} />
               <span>Ganti Akun Google</span>
@@ -79,8 +136,8 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
         ) : (
           <div className="flex flex-col gap-3">
             <p className="text-xs text-on-surface-variant text-center leading-relaxed">
-              Masuk dengan akun Google pemilik untuk mengelola meja, menu, QR, dan menerima pesanan
-              langsung dari HP pelanggan secara real-time.
+              Masuk dengan akun Google pemilik atau staf terdaftar untuk mengelola meja, menu, QR,
+              dan menerima pesanan dari HP pelanggan secara real-time.
             </p>
 
             <button

@@ -8,22 +8,30 @@ import {
   addMenuInDb,
   addPromoInDb,
   addTablesBatch,
+  addTeamMemberInDb,
+  approveAccessRequestInDb,
   clearTableOccupancyInDb,
   deleteCategoryInDb,
   deleteMenuInDb,
   deletePromoInDb,
   deleteTableInDb,
   incrementTableScanInDb,
+  rejectAccessRequestInDb,
+  removeTeamMemberInDb,
   resetSystemInFirestore,
   saveOutletSettings,
   seedDemoDataInFirestore,
+  subscribeAccessRequests,
   subscribeCategories,
   subscribeMenu,
   subscribeOrders,
   subscribeOutletSettings,
+  subscribeOwnAccessRequest,
+  subscribeOwnAuthorization,
   subscribePromos,
   subscribeSingleOrder,
   subscribeTables,
+  subscribeTeamMembers,
   submitCustomerOrder,
   toggleMenuAvailabilityInDb,
   togglePromoInDb,
@@ -32,6 +40,7 @@ import {
   updateOrderStatusInDb,
 } from './services/firestoreService';
 import {
+  AccessRequest,
   AppView,
   CartItem,
   CategoryItem,
@@ -44,6 +53,8 @@ import {
   PaymentMethod,
   PromoItem,
   TableItem,
+  TeamMember,
+  TeamRole,
 } from './types';
 import { OwnerSidebar } from './components/owner/OwnerSidebar';
 import { OwnerAuthGate } from './components/owner/OwnerAuthGate';
@@ -116,6 +127,11 @@ const SECTION_META: Record<DashboardSection, { title: string; subtitle: string }
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [teamMembership, setTeamMembership] = useState<TeamMember | null>(null);
+  const [checkingAccess, setCheckingAccess] = useState(false);
+  const [ownAccessRequest, setOwnAccessRequest] = useState<AccessRequest | null>(null);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [accessRequests, setAccessRequests] = useState<AccessRequest[]>([]);
 
   const [tables, setTables] = useState<TableItem[]>([]);
   const [customCategories, setCustomCategories] = useState<CategoryItem[]>([]);
@@ -181,9 +197,10 @@ export default function App() {
   const settingsTimerRef = useRef<number | null>(null);
   const scannedCodesRef = useRef<Set<string>>(new Set());
 
-  const isOwnerAuthenticated = Boolean(
+  const isSuperOwner = Boolean(
     user && user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase() && user.emailVerified
   );
+  const isOwnerAuthenticated = isSuperOwner || Boolean(user && user.emailVerified && teamMembership);
 
   // Track Firebase Auth state
   useEffect(() => {
@@ -193,6 +210,43 @@ export default function App() {
     });
     return unsub;
   }, []);
+
+  // Check real-time authorization for non-super-owner Google accounts
+  useEffect(() => {
+    if (!authReady || !user || !user.email || isSuperOwner) {
+      setTeamMembership(null);
+      setOwnAccessRequest(null);
+      setCheckingAccess(false);
+      return;
+    }
+    setCheckingAccess(true);
+    const unsubAuth = subscribeOwnAuthorization(user.email, (member) => {
+      setTeamMembership(member);
+      setCheckingAccess(false);
+    });
+    const unsubReq = subscribeOwnAccessRequest(user.uid, (req) => {
+      setOwnAccessRequest(req);
+    });
+    return () => {
+      unsubAuth();
+      unsubReq();
+    };
+  }, [authReady, user, isSuperOwner]);
+
+  // Subscribe team list & pending access requests for Super Owner
+  useEffect(() => {
+    if (!authReady || !isSuperOwner) {
+      setTeamMembers([]);
+      setAccessRequests([]);
+      return;
+    }
+    const unsubTeam = subscribeTeamMembers(setTeamMembers);
+    const unsubReqs = subscribeAccessRequests(setAccessRequests);
+    return () => {
+      unsubTeam();
+      unsubReqs();
+    };
+  }, [authReady, isSuperOwner]);
 
   // Persist cart & lastOrderDocId locally per device
   useEffect(() => {
@@ -588,6 +642,8 @@ export default function App() {
       <OwnerAuthGate
         user={user}
         outletName={settings.outletName}
+        checkingAccess={checkingAccess}
+        existingRequest={ownAccessRequest}
         onOpenCustomerPortal={() => setAppView('customer')}
       />
     );
@@ -601,6 +657,7 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         activeQueueCount={activeQueueCount}
+        pendingRequestsCount={isSuperOwner ? accessRequests.length : 0}
         settings={settings}
         onOpenCustomerPortal={() => setAppView('customer')}
         onSignOut={handleSignOut}
@@ -713,9 +770,18 @@ export default function App() {
           {activeSection === 'pengaturan' && (
             <SettingsView
               settings={settings}
+              isSuperOwner={isSuperOwner}
+              teamMembers={teamMembers}
+              accessRequests={accessRequests}
               onUpdateSettings={handleUpdateSettings}
               onResetSystem={handleResetSystem}
               onLoadDemoData={handleLoadDemoData}
+              onAddTeamMember={addTeamMemberInDb}
+              onRemoveTeamMember={removeTeamMemberInDb}
+              onApproveAccessRequest={(req: AccessRequest, role: TeamRole) =>
+                approveAccessRequestInDb(req, role)
+              }
+              onRejectAccessRequest={rejectAccessRequestInDb}
             />
           )}
         </main>

@@ -18,6 +18,7 @@ interface OwnerSidebarProps {
   activeSection: DashboardSection;
   onSelectSection: (section: DashboardSection) => void;
   activeQueueCount: number;
+  pendingRequestsCount?: number;
   settings: OutletSettings;
   onOpenCustomerPortal: () => void;
   onSignOut?: () => void;
@@ -43,6 +44,7 @@ export const OwnerSidebar: React.FC<OwnerSidebarProps> = ({
   activeSection,
   onSelectSection,
   activeQueueCount,
+  pendingRequestsCount = 0,
   settings,
   onOpenCustomerPortal,
   onSignOut,
@@ -123,6 +125,17 @@ export const OwnerSidebar: React.FC<OwnerSidebarProps> = ({
                     }`}
                   >
                     {activeQueueCount}
+                  </span>
+                )}
+                {item.id === 'pengaturan' && pendingRequestsCount > 0 && (
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-xs font-semibold tabular-nums ${
+                      isActive
+                        ? 'bg-on-primary text-primary'
+                        : 'bg-primary text-on-primary'
+                    }`}
+                  >
+                    {pendingRequestsCount}
                   </span>
                 )}
               </button>
