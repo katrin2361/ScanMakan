@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: var(--sm-primary);
+  --color-on-primary: var(--sm-on-primary);
+  --color-primary-container: var(--sm-primary-container);
+  --color-on-primary-container: var(--sm-on-primary-container);
+
+  --color-secondary: var(--sm-secondary);
+  --color-on-secondary: var(--sm-on-secondary);
+  --color-secondary-container: var(--sm-secondary-container);
+  --color-on-secondary-container: var(--sm-on-secondary-container);
+
+  --color-warning: var(--sm-warning);
+  --color-on-warning: var(--sm-on-warning);
+  --color-warning-container: var(--sm-warning-container);
+  --color-on-warning-container: var(--sm-on-warning-container);
+
+  --color-error: var(--sm-error);
+  --color-on-error: var(--sm-on-error);
+  --color-error-container: var(--sm-error-container);
+  --color-on-error-container: var(--sm-on-error-container);
+
+  --color-tertiary: var(--sm-tertiary);
+  --color-on-tertiary: var(--sm-on-tertiary);
+  --color-tertiary-container: var(--sm-tertiary-container);
+  --color-on-tertiary-container: var(--sm-on-tertiary-container);
+
+  --color-surface: var(--sm-surface);
+  --color-surface-dim: var(--sm-surface-dim);
+  --color-surface-lowest: var(--sm-surface-lowest);
+  --color-surface-low: var(--sm-surface-low);
+  --color-surface-container: var(--sm-surface-container);
+  --color-surface-high: var(--sm-surface-high);
+  --color-surface-highest: var(--sm-surface-highest);
+  --color-surface-variant: var(--sm-surface-variant);
+
+  --color-on-surface: var(--sm-on-surface);
+  --color-on-surface-variant: var(--sm-on-surface-variant);
+  --color-outline: var(--sm-outline);
+  --color-outline-variant: var(--sm-outline-variant);
+
+  --color-inverse-surface: var(--sm-inverse-surface);
+  --color-inverse-on-surface: var(--sm-inverse-on-surface);
+
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --sm-primary: #9B2F00;
+  --sm-on-primary: #FFFFFF;
+  --sm-primary-container: #C2410C;
+  --sm-on-primary-container: #FFECE7;
+
+  --sm-secondary: #006D30;
+  --sm-on-secondary: #FFFFFF;
+  --sm-secondary-container: #D3F6DC;
+  --sm-on-secondary-container: #005825;
+
+  --sm-warning: #B45309;
+  --sm-on-warning: #FFFFFF;
+  --sm-warning-container: #FEF3C7;
+  --sm-on-warning-container: #78350F;
+
+  --sm-error: #BA1A1A;
+  --sm-on-error: #FFFFFF;
+  --sm-error-container: #FFDAD6;
+  --sm-on-error-container: #93000A;
+
+  --sm-tertiary: #0051AF;
+  --sm-on-tertiary: #FFFFFF;
+  --sm-tertiary-container: #E0ECFF;
+  --sm-on-tertiary-container: #003A80;
+
+  --sm-surface: #FFF8F5;
+  --sm-surface-dim: #E2D8D2;
+  --sm-surface-lowest: #FFFFFF;
+  --sm-surface-low: #FCF2EB;
+  --sm-surface-container: #F6ECE6;
+  --sm-surface-high: #F0E6E0;
+  --sm-surface-highest: #EAE1DA;
+  --sm-surface-variant: #FFDBD0;
+
+  --sm-on-surface: #1F1B17;
+  --sm-on-surface-variant: #59413A;
+  --sm-outline: #8D7168;
+  --sm-outline-variant: #E1BFB5;
+
+  --sm-inverse-surface: #342F2B;
+  --sm-inverse-on-surface: #F9EFE8;
+}
+
+.dark {
+  --sm-primary: #FFB59D;
+  --sm-on-primary: #5D1800;
+  --sm-primary-container: #C2410C;
+  --sm-on-primary-container: #FFECE7;
+
+  --sm-secondary: #79DB8D;
+  --sm-on-secondary: #003916;
+  --sm-secondary-container: #124D27;
+  --sm-on-secondary-container: #A5F4B5;
+
+  --sm-warning: #FBBF24;
+  --sm-on-warning: #451A03;
+  --sm-warning-container: #4E2C08;
+  --sm-on-warning-container: #FDE68A;
+
+  --sm-error: #FFB4AB;
+  --sm-on-error: #690005;
+  --sm-error-container: #6E1010;
+  --sm-on-error-container: #FFDAD6;
+
+  --sm-tertiary: #ADC6FF;
+  --sm-on-tertiary: #002E69;
+  --sm-tertiary-container: #14366B;
+  --sm-on-tertiary-container: #D7E3FF;
+
+  --sm-surface: #17130F;
+  --sm-surface-dim: #110D0A;
+  --sm-surface-lowest: #1D1814;
+  --sm-surface-low: #201B16;
+  --sm-surface-container: #26211C;
+  --sm-surface-high: #302A25;
+  --sm-surface-highest: #3A342E;
+  --sm-surface-variant: #4D3831;
+
+  --sm-on-surface: #EAE1DA;
+  --sm-on-surface-variant: #D8B9AE;
+  --sm-outline: #A88A81;
+  --sm-outline-variant: #4A3932;
+
+  --sm-inverse-surface: #EAE1DA;
+  --sm-inverse-on-surface: #2B2622;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    background-color: var(--sm-surface);
+    color: var(--sm-on-surface);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

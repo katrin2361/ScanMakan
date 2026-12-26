@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScanMakan — Detail Menu &amp; Kustomisasi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="19abf2be9cfff598===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006D30',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92F5A4',
+        'light-on-secondary-container': '#007233',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#FFF8F5',
+        'light-surface-dim': '#E2D8D2',
+        'light-surface-bright': '#FFF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF2EB',
+        'light-surface-container': '#F6ECE6',
+        'light-surface-container-high': '#F0E6E0',
+        'light-surface-container-highest': '#EAE1DA',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E1BFB5',
+        'light-inverse-surface': '#342F2B',
+        'light-inverse-on-surface': '#F9EFE8',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#79DB8D',
+        'dark-on-secondary': '#003916',
+        'dark-secondary-container': '#007635',
+        'dark-on-secondary-container': '#97FAA8',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#17130F',
+        'dark-on-background': '#EAE1DA',
+        'dark-surface': '#17130F',
+        'dark-surface-dim': '#17130F',
+        'dark-surface-bright': '#3E3834',
+        'dark-surface-container-lowest': '#110D0A',
+        'dark-surface-container-low': '#1F1B17',
+        'dark-surface-container': '#231F1B',
+        'dark-surface-container-high': '#2E2925',
+        'dark-surface-container-highest': '#393430',
+        'dark-on-surface': '#EAE1DA',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#59413A',
+        'dark-inverse-surface': '#EAE1DA',
+        'dark-inverse-on-surface': '#342F2B',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col pb-28">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Kembali ke katalog menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Detail &amp; Kustomisasi</h1>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Rasa Minang — Kemang</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant shrink-0">
+        <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">qr_code_2</span>
+        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Meja 12</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Hero Media & Menu Overview -->
+      <section class="flex flex-col">
+        <div class="relative">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBU9RB1K_YQZoaj0ARgbu4spGDAxd50sG0KZ8bUOnpAkXQbg7wvabaDGAPslqerpDWdCBMR3eLxDc2ca6Rzgsa4VwWml3doJVq5e_xyuVVUJfyDaRLI4bkzhaU8jXDfDP-EOHJHFGj_IJ6yvwth2SGdQQHL7kiUJBUPaID8EuGmDCYRf2GP0FX7wiifdq-GFZbd35kG7iChOpjHVI6avlcm23Yy_cwYikscuK_R-dlend-1OScq" alt="Rendang Sapi Khas Minang" class="w-full h-56 object-cover" data-stitch-original-src="aecae07874f9ceb7===../../images/rendang_sapi.jpg">
+        </div>
+
+        <div class="px-page-margin pt-gutter-lg pb-gutter-md bg-light-surface-container-lowest border-b border-light-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs flex-wrap">
+            <span data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Best Seller</span>
+            </span>
+            <span data-component-id="badge-status-error" data-component-type="badge" data-component-variant="error" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Pedas</span>
+            </span>
+            <span data-component-id="badge-status-success" data-component-type="badge" data-component-variant="success" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Tersedia</span>
+            </span>
+          </div>
+
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Rendang Sapi Khas Minang</h2>
+            <span class="font-headline text-title-lg text-light-primary tabular-nums shrink-0" data-design-text-token="title-lg">Rp 38.000</span>
+          </div>
+
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Daging sapi pilihan dimasak perlahan selama 4 jam dengan santan kental dan bumbu rempah asli Minang.
+          </p>
+
+          <div class="flex items-center gap-gutter-xs pt-gutter-xs text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">info</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Info alergen: Mengandung santan kelapa dan kemiri.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Controls Container -->
+      <div class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- 1. Pilihan Varian / Ukuran (Wajib) -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-label="Pilihan Porsi">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pilih Porsi / Paket</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Pilih salah satu varian</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Wajib</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Varian Porsi">
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-primary bg-light-surface-container-low cursor-pointer">
+              <span class="flex items-center gap-gutter-md">
+                <input type="radio" name="variant" value="0" checked onchange="recalculateTotal()" class="text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Porsi Reguler (1 Potong)</span>
+              </span>
+              <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Gratis</span>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="radio" name="variant" value="10000" onchange="recalculateTotal()" class="text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Paket Nasi Putih + Lalapan</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums shrink-0" data-design-text-token="label-md">+ Rp 10.000</span>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="radio" name="variant" value="24000" onchange="recalculateTotal()" class="text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Porsi Jumbo (2 Potong)</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums shrink-0" data-design-text-token="label-md">+ Rp 24.000</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. Level Pedas -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-label="Level Pedas">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Level Pedas</h3>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Wajib</span>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-sm" role="radiogroup" aria-label="Level Pedas">
+            <button type="button" onclick="selectSpice(this)" aria-pressed="true" class="spice-chip px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Sedang</span>
+            </button>
+            <button type="button" onclick="selectSpice(this)" aria-pressed="false" class="spice-chip px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Pedas Mantap</span>
+            </button>
+            <button type="button" onclick="selectSpice(this)" aria-pressed="false" class="spice-chip px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Ekstra Pedas</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Tambahan / Add-on (Opsional) -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-label="Tambahan Lauk">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Tambahan (Add-on)</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Opsional, bisa pilih lebih dari satu</p>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Opsional</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="checkbox" value="5000" onchange="recalculateTotal()" class="addon-check rounded-sm text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Sambal Ijo Khas Padang</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">+ Rp 5.000</span>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="checkbox" value="7000" onchange="recalculateTotal()" class="addon-check rounded-sm text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Kerupuk Kulit / Jangek</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">+ Rp 7.000</span>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="checkbox" value="8000" onchange="recalculateTotal()" class="addon-check rounded-sm text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Telur Balado</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">+ Rp 8.000</span>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-md">
+                <input type="checkbox" value="4000" onchange="recalculateTotal()" class="addon-check rounded-sm text-light-primary focus:ring-light-primary border-light-outline">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Daun Singkong Rebus</span>
+              </span>
+              <span class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">+ Rp 4.000</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. Catatan Khusus -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-label="Catatan Khusus">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Catatan Khusus Dapur</h3>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Opsional</span>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" onclick="appendNote(&#39;Pisah kuah&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">+ Pisah kuah</span>
+            </button>
+            <button type="button" onclick="appendNote(&#39;Tanpa bawang goreng&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">+ Tanpa bawang goreng</span>
+            </button>
+            <button type="button" onclick="appendNote(&#39;Alergi kacang&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">+ Alergi kacang</span>
+            </button>
+          </div>
+
+          <textarea id="special-note" rows="2" aria-label="Catatan khusus untuk dapur" placeholder="Tulis permintaan khusus (misal: kuah dipisah, catatan alergi)..." class="w-full rounded-md border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"></textarea>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Bar: Quantity Stepper + Add to Cart CTA -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <!-- Quantity Stepper -->
+        <div class="flex items-center gap-gutter-sm bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-xs shrink-0">
+          <button type="button" aria-label="Kurangi jumlah" onclick="changeQty(-1)" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+          </button>
+          <span id="item-qty" class="w-6 text-center font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">1</span>
+          <button type="button" aria-label="Tambah jumlah" onclick="changeQty(1)" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <!-- Primary CTA -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span id="add-cta-label" class="tabular-nums" data-design-text-token="label-lg">Tambah • Rp 38.000</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const basePrice = 38000;
+    let qty = 1;
+
+    function formatRp(num) {
+      return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById('item-qty').textContent = qty;
+      recalculateTotal();
+    }
+
+    function recalculateTotal() {
+      const selectedVariant = document.querySelector('input[name="variant"]:checked');
+      const variantAdd = selectedVariant ? parseInt(selectedVariant.value, 10) : 0;
+
+      let addonTotal = 0;
+      document.querySelectorAll('.addon-check:checked').forEach(cb => {
+        addonTotal += parseInt(cb.value, 10);
+      });
+
+      const unitTotal = basePrice + variantAdd + addonTotal;
+      const grandTotal = unitTotal * qty;
+      document.getElementById('add-cta-label').textContent = 'Tambah • ' + formatRp(grandTotal);
+    }
+
+    function selectSpice(btn) {
+      document.querySelectorAll('.spice-chip').forEach(el => {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'spice-chip px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'spice-chip px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+    }
+
+    function appendNote(text) {
+      const ta = document.getElementById('special-note');
+      const current = ta.value.trim();
+      ta.value = current ? current + ', ' + text : text;
+    }
+  </script>
+
+
+</body></html>

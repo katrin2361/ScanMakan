@@ -1,0 +1,6 @@
+{
+  "name": "ScanMakan — Rasa Minang",
+  "description": "Sistem pemesanan menu QR meja dan dashboard manajemen restoran untuk Rasa Minang Kemang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,723 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScanMakan — Manajemen Meja &amp; QR Generator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="19abf2be9cfff598===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006D30',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92F5A4',
+        'light-on-secondary-container': '#007233',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#FFF8F5',
+        'light-surface-dim': '#E2D8D2',
+        'light-surface-bright': '#FFF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF2EB',
+        'light-surface-container': '#F6ECE6',
+        'light-surface-container-high': '#F0E6E0',
+        'light-surface-container-highest': '#EAE1DA',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E1BFB5',
+        'light-inverse-surface': '#342F2B',
+        'light-inverse-on-surface': '#F9EFE8',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#79DB8D',
+        'dark-on-secondary': '#003916',
+        'dark-secondary-container': '#007635',
+        'dark-on-secondary-container': '#97FAA8',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#17130F',
+        'dark-on-background': '#EAE1DA',
+        'dark-surface': '#17130F',
+        'dark-surface-dim': '#17130F',
+        'dark-surface-bright': '#3E3834',
+        'dark-surface-container-lowest': '#110D0A',
+        'dark-surface-container-low': '#1F1B17',
+        'dark-surface-container': '#231F1B',
+        'dark-surface-container-high': '#2E2925',
+        'dark-surface-container-highest': '#393430',
+        'dark-on-surface': '#EAE1DA',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#59413A',
+        'dark-inverse-surface': '#EAE1DA',
+        'dark-inverse-on-surface': '#342F2B',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="w-60 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand & Outlet -->
+        <div class="flex flex-col gap-gutter-xs px-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+            </div>
+            <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">ScanMakan</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Rasa Minang • Kemang</p>
+        </div>
+
+        <!-- 7 Navigation Sections -->
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Navigasi Pemilik Usaha">
+          <a href="../dashboard-pemilik-ringkasan/DashboardPemilikRingkasan.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Ringkasan</span>
+          </a>
+          <a href="../dashboard-pemilik-ringkasan/DashboardPemilikRingkasan.html#antrean" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">skillet</span>
+              <span data-design-text-token="label-lg">Antrean &amp; Dapur</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="#menu-stok" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">restaurant_menu</span>
+            <span data-design-text-token="label-lg">Menu &amp; Stok</span>
+          </a>
+          <a href="#meja-qr" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-lg">Meja &amp; QR</span>
+          </a>
+          <a href="#promo" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">local_offer</span>
+            <span data-design-text-token="label-lg">Promo &amp; Diskon</span>
+          </a>
+          <a href="#laporan" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Laporan</span>
+          </a>
+          <a href="#pengaturan" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Pengaturan</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Staff / Owner Identity -->
+      <div class="border-t border-light-outline-variant pt-gutter-md px-gutter-sm flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-surface-variant text-light-on-surface-variant flex items-center justify-center font-label text-label-md">
+          <span data-design-text-token="label-md">PH</span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Pak Hendra</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Pemilik Usaha</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header (Shell Parity) -->
+      <header class="bg-light-surface border-b border-light-outline-variant px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Manajemen Meja &amp; QR Generator</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Jumat, 26 Des 2026 • Kelola titik pindai QR, kapasitas meja, dan okupansi real-time</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-status-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-md">Sinkron Real-time</span>
+          </span>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Tambah Menu</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl max-w-[1440px]">
+
+        <!-- 4 KPI Cards -->
+        <section class="grid grid-cols-4 gap-gutter-lg items-stretch" aria-label="Ringkasan Meja dan QR">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Meja Terdaftar</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">table_restaurant</span>
+            </header>
+            <div>
+              <p id="kpi-total-tables" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">6 Meja</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-sm">Tersebar di 3 zona area</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Status QR Meja</h2>
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">qr_code_2</span>
+            </header>
+            <div>
+              <p id="kpi-active-qr" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">5 Aktif</p>
+              <p id="kpi-inactive-qr" class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs tabular-nums" data-design-text-token="body-sm">1 nonaktif sementara</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Okupansi Saat Ini</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">groups</span>
+            </header>
+            <div>
+              <p id="kpi-occupancy" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">3 / 6 Terisi</p>
+              <p class="font-body text-body-sm text-light-secondary mt-gutter-xs" data-design-text-token="body-sm">Meja 03, 05, 12 aktif pesan</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Scan Hari Ini</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">qr_code_scanner</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">142 Scan</p>
+              <p class="font-body text-body-sm text-light-secondary mt-gutter-xs" data-design-text-token="body-sm">89% lanjut ke pesanan</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Split Workspace: Batch QR Generator (Left) + Table Grid & Controls (Right) -->
+        <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: QR Generator Panel -->
+          <section class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-lg" aria-label="Generator QR Meja">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Buat QR Meja Baru</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Buat QR otomatis sesuai jumlah meja yang diinginkan dan langsung hubungkan ke menu.</p>
+            </div>
+
+            <!-- Mode Tabs: Massal vs Satuan -->
+            <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container" role="tablist">
+              <button id="tab-batch" type="button" onclick="setGenMode(&#39;batch&#39;)" aria-selected="true" class="py-gutter-sm px-gutter-md rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Buat Massal</span>
+              </button>
+              <button id="tab-single" type="button" onclick="setGenMode(&#39;single&#39;)" aria-selected="false" class="py-gutter-sm px-gutter-md rounded-sm text-light-on-surface-variant font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Tambah Satuan</span>
+              </button>
+            </div>
+
+            <!-- Generator Form -->
+            <form id="qr-gen-form" onsubmit="generateTables(event)" class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="gen-area" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Zona / Area Meja</label>
+                <select id="gen-area" onchange="updatePreviewText()" class="rounded-md border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                  <option value="Area Depan">Area Depan (Dekat Kasir)</option>
+                  <option value="Area Tengah">Area Tengah (Indoor)</option>
+                  <option value="Area Teras / VIP">Area Teras / VIP</option>
+                  <option value="Lantai 2">Lantai 2 (AC)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="gen-prefix" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Awalan Nama</label>
+                  <input id="gen-prefix" type="text" value="Meja" oninput="updatePreviewText()" class="rounded-md border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="gen-start" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nomor Mulai</label>
+                  <input id="gen-start" type="number" min="1" value="13" oninput="updatePreviewText()" class="rounded-md border border-light-outline-variant bg-light-surface font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div id="batch-count-group" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="gen-count" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jumlah Meja Dibuat</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <button type="button" onclick="setCountPreset(3)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high">+3</button>
+                    <button type="button" onclick="setCountPreset(5)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high">+5</button>
+                    <button type="button" onclick="setCountPreset(10)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high">+10</button>
+                  </div>
+                </div>
+                <input id="gen-count" type="number" min="1" max="50" value="3" oninput="updatePreviewText()" class="rounded-md border border-light-outline-variant bg-light-surface font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="gen-seats" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Kapasitas Kursi</label>
+                  <select id="gen-seats" class="rounded-md border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                    <option value="2">2 Kursi</option>
+                    <option value="4" selected>4 Kursi</option>
+                    <option value="6">6 Kursi</option>
+                    <option value="8">8 Kursi</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="gen-mode" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Mode Otomatis</label>
+                  <select id="gen-mode" class="rounded-md border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                    <option value="dinein">Dine-in</option>
+                    <option value="takeaway">Takeaway</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Live Range Preview Box -->
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pratinjau Hasil Generate</span>
+                <p id="gen-preview-text" class="font-label text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">Meja 13 s/d Meja 15 (3 QR Baru)</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Setiap QR langsung mengarah ke katalog menu dengan nomor meja terdaftar.</p>
+              </div>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+                <span data-design-text-token="label-lg">Buat &amp; Aktifkan QR</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Right Column: Table Directory & QR Management -->
+          <section class="col-span-8 flex flex-col gap-gutter-lg" aria-label="Daftar Meja dan Titik Pindai QR">
+
+            <!-- Filter & Search Bar -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+                <!-- Search -->
+                <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="flex-1 min-w-[220px] relative flex items-center bg-light-surface border border-light-outline-variant rounded-md px-gutter-md py-gutter-xs focus-within:ring-2 focus-within:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+                  <input id="table-search" type="search" aria-label="Cari meja atau area" placeholder="Cari nomor meja atau area..." oninput="renderTables()" class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                </form>
+
+                <!-- Occupancy Filter -->
+                <div class="flex items-center gap-gutter-xs">
+                  <button type="button" onclick="setStatusFilter(&#39;semua&#39;, this)" aria-pressed="true" class="status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Semua</button>
+                  <button type="button" onclick="setStatusFilter(&#39;terisi&#39;, this)" aria-pressed="false" class="status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high">Terisi</button>
+                  <button type="button" onclick="setStatusFilter(&#39;kosong&#39;, this)" aria-pressed="false" class="status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high">Kosong</button>
+                  <button type="button" onclick="setStatusFilter(&#39;nonaktif&#39;, this)" aria-pressed="false" class="status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high">Nonaktif</button>
+                </div>
+              </div>
+
+              <!-- Area Filter Chips -->
+              <div class="flex items-center gap-gutter-sm flex-wrap border-t border-light-outline-variant pt-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Area:</span>
+                <button type="button" onclick="setAreaFilter(&#39;semua&#39;, this)" aria-pressed="true" class="area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface font-label text-label-sm">Semua Area</button>
+                <button type="button" onclick="setAreaFilter(&#39;Area Depan&#39;, this)" aria-pressed="false" class="area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">Area Depan</button>
+                <button type="button" onclick="setAreaFilter(&#39;Area Tengah&#39;, this)" aria-pressed="false" class="area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">Area Tengah</button>
+                <button type="button" onclick="setAreaFilter(&#39;Area Teras / VIP&#39;, this)" aria-pressed="false" class="area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">Area Teras / VIP</button>
+                <button type="button" onclick="setAreaFilter(&#39;Lantai 2&#39;, this)" aria-pressed="false" class="area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">Lantai 2</button>
+              </div>
+            </div>
+
+            <!-- Tables Grid -->
+            <div id="tables-grid" class="grid grid-cols-2 gap-gutter-md items-stretch">
+              <!-- Populated by JS -->
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+
+  <!-- QR Tent Card Preview Modal -->
+  <div id="qr-modal" hidden class="fixed inset-0 z-50 bg-light-inverse-surface/60 flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="modal-table-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl max-w-md w-full p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Pratinjau Kartu QR Meja</span>
+          <h3 id="modal-table-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Meja 01</h3>
+          <p id="modal-table-area" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Area Depan • 4 Kursi</p>
+        </div>
+        <button type="button" onclick="closeModal()" aria-label="Tutup pratinjau" class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col items-center gap-gutter-md">
+        <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Rasa Minang — Kemang</span>
+        <div id="modal-qr-svg" class="bg-light-surface-container-lowest p-gutter-md rounded-md border border-light-outline-variant"></div>
+        <p id="modal-qr-label" class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">MEJA 01</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-center" data-design-text-token="body-sm">Scan QR dengan kamera HP untuk langsung melihat menu &amp; memesan dari meja ini.</p>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" onclick="copyModalLink()" class="flex-1 px-gutter-md py-gutter-sm rounded-md bg-light-surface-container border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+          <span id="modal-copy-label" data-design-text-token="label-md">Salin Tautan QR</span>
+        </button>
+        <a id="modal-open-menu" href="../portal-customer-menu/PortalCustomerMenu.html?meja=01" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span data-design-text-token="label-md">Uji Scan Menu</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">open_in_new</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tables = [
+      { id: 1, name: 'Meja 01', code: '01', area: 'Area Depan', seats: 4, mode: 'dinein', active: true, occupied: false, orderId: null, scans: 18 },
+      { id: 2, name: 'Meja 03', code: '03', area: 'Area Depan', seats: 2, mode: 'dinein', active: true, occupied: true, orderId: '#ORD-1039', scans: 24 },
+      { id: 3, name: 'Meja 05', code: '05', area: 'Area Tengah', seats: 4, mode: 'dinein', active: true, occupied: true, orderId: '#ORD-1040', scans: 31 },
+      { id: 4, name: 'Meja 08', code: '08', area: 'Area Tengah', seats: 4, mode: 'dinein', active: true, occupied: false, orderId: null, scans: 22 },
+      { id: 5, name: 'Meja 10', code: '10', area: 'Area Teras / VIP', seats: 6, mode: 'dinein', active: false, occupied: false, orderId: null, scans: 9 },
+      { id: 6, name: 'Meja 12', code: '12', area: 'Area Teras / VIP', seats: 6, mode: 'dinein', active: true, occupied: true, orderId: '#ORD-1042', scans: 38 }
+    ];
+
+    let genMode = 'batch';
+    let statusFilter = 'semua';
+    let areaFilter = 'semua';
+    let currentModalCode = '01';
+
+    function buildQrSvg(seed, sizePx) {
+      const grid = 21;
+      const cell = Math.floor(sizePx / grid);
+      const total = grid * cell;
+      let rects = '';
+
+      function isFinder(r, c) {
+        return (r < 7 && c < 7) || (r < 7 && c >= grid - 7) || (r >= grid - 7 && c < 7);
+      }
+      function drawFinder(ox, oy) {
+        return `
+          <rect x="${ox}" y="${oy}" width="${7 * cell}" height="${7 * cell}" rx="2" fill="#1F1B17"/>
+          <rect x="${ox + cell}" y="${oy + cell}" width="${5 * cell}" height="${5 * cell}" rx="1" fill="#FFFFFF"/>
+          <rect x="${ox + 2 * cell}" y="${oy + 2 * cell}" width="${3 * cell}" height="${3 * cell}" rx="1" fill="#9B2F00"/>
+        `;
+      }
+      rects += drawFinder(0, 0);
+      rects += drawFinder((grid - 7) * cell, 0);
+      rects += drawFinder(0, (grid - 7) * cell);
+
+      let hash = seed * 97 + 13;
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          if (isFinder(r, c)) continue;
+          if (r === 6 || c === 6) {
+            if ((r + c) % 2 === 0) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#1F1B17"/>`;
+            continue;
+          }
+          hash = (hash * 1103515245 + 12345) & 0x7fffffff;
+          if ((hash >> 16) % 2 === 0) {
+            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#1F1B17"/>`;
+          }
+        }
+      }
+      return `<svg width="${total}" height="${total}" viewBox="0 0 ${total} ${total}" role="img" aria-label="QR Code">${rects}</svg>`;
+    }
+
+    function setGenMode(mode) {
+      genMode = mode;
+      const batchTab = document.getElementById('tab-batch');
+      const singleTab = document.getElementById('tab-single');
+      const countGroup = document.getElementById('batch-count-group');
+      if (mode === 'batch') {
+        batchTab.className = 'py-gutter-sm px-gutter-md rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change';
+        singleTab.className = 'py-gutter-sm px-gutter-md rounded-sm text-light-on-surface-variant font-label text-label-md transition-colors duration-state-change';
+        countGroup.hidden = false;
+      } else {
+        singleTab.className = 'py-gutter-sm px-gutter-md rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change';
+        batchTab.className = 'py-gutter-sm px-gutter-md rounded-sm text-light-on-surface-variant font-label text-label-md transition-colors duration-state-change';
+        document.getElementById('gen-count').value = 1;
+        countGroup.hidden = true;
+      }
+      updatePreviewText();
+    }
+
+    function setCountPreset(n) {
+      document.getElementById('gen-count').value = n;
+      updatePreviewText();
+    }
+
+    function updatePreviewText() {
+      const prefix = document.getElementById('gen-prefix').value.trim() || 'Meja';
+      const start = parseInt(document.getElementById('gen-start').value, 10) || 1;
+      const count = genMode === 'single' ? 1 : Math.max(1, parseInt(document.getElementById('gen-count').value, 10) || 1);
+      const end = start + count - 1;
+      const pad = n => String(n).padStart(2, '0');
+      const preview = count === 1
+        ? `${prefix} ${pad(start)} (1 QR Baru)`
+        : `${prefix} ${pad(start)} s/d ${prefix} ${pad(end)} (${count} QR Baru)`;
+      document.getElementById('gen-preview-text').textContent = preview;
+    }
+
+    function generateTables(e) {
+      e.preventDefault();
+      const area = document.getElementById('gen-area').value;
+      const prefix = document.getElementById('gen-prefix').value.trim() || 'Meja';
+      const start = parseInt(document.getElementById('gen-start').value, 10) || 1;
+      const count = genMode === 'single' ? 1 : Math.max(1, Math.min(50, parseInt(document.getElementById('gen-count').value, 10) || 1));
+      const seats = parseInt(document.getElementById('gen-seats').value, 10) || 4;
+      const mode = document.getElementById('gen-mode').value;
+
+      for (let i = 0; i < count; i++) {
+        const num = start + i;
+        const code = String(num).padStart(2, '0');
+        tables.unshift({
+          id: Date.now() + i,
+          name: `${prefix} ${code}`,
+          code: code,
+          area: area,
+          seats: seats,
+          mode: mode,
+          active: true,
+          occupied: false,
+          orderId: null,
+          scans: 0
+        });
+      }
+      document.getElementById('gen-start').value = start + count;
+      updatePreviewText();
+      renderTables();
+    }
+
+    function toggleQrActive(id) {
+      const t = tables.find(item => item.id === id);
+      if (t) {
+        t.active = !t.active;
+        renderTables();
+      }
+    }
+
+    function setStatusFilter(status, btn) {
+      statusFilter = status;
+      document.querySelectorAll('.status-filter-chip').forEach(el => {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'status-filter-chip px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
+      renderTables();
+    }
+
+    function setAreaFilter(area, btn) {
+      areaFilter = area;
+      document.querySelectorAll('.area-filter-chip').forEach(el => {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'area-filter-chip px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface font-label text-label-sm';
+      renderTables();
+    }
+
+    function openPreviewModal(id) {
+      const t = tables.find(item => item.id === id);
+      if (!t) return;
+      currentModalCode = t.code;
+      document.getElementById('modal-table-title').textContent = t.name;
+      document.getElementById('modal-table-area').textContent = `${t.area} • ${t.seats} Kursi`;
+      document.getElementById('modal-qr-label').textContent = t.name.toUpperCase();
+      document.getElementById('modal-qr-svg').innerHTML = buildQrSvg(parseInt(t.code, 10) || t.id, 148);
+      document.getElementById('modal-open-menu').href = `../portal-customer-menu/PortalCustomerMenu.html?meja=${encodeURIComponent(t.code)}`;
+      document.getElementById('modal-copy-label').textContent = 'Salin Tautan QR';
+      document.getElementById('qr-modal').hidden = false;
+    }
+
+    function closeModal() {
+      document.getElementById('qr-modal').hidden = true;
+    }
+
+    function copyModalLink() {
+      const url = `https://scanmakan.id/m/rasa-minang?meja=${currentModalCode}&mode=dinein`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      document.getElementById('modal-copy-label').textContent = 'Tautan Tersalin!';
+    }
+
+    function renderTables() {
+      const q = document.getElementById('table-search').value.toLowerCase().trim();
+      const activeCount = tables.filter(t => t.active).length;
+      const inactiveCount = tables.length - activeCount;
+      const occupiedCount = tables.filter(t => t.occupied).length;
+
+      document.getElementById('kpi-total-tables').textContent = `${tables.length} Meja`;
+      document.getElementById('kpi-active-qr').textContent = `${activeCount} Aktif`;
+      document.getElementById('kpi-inactive-qr').textContent = `${inactiveCount} nonaktif sementara`;
+      document.getElementById('kpi-occupancy').textContent = `${occupiedCount} / ${tables.length} Terisi`;
+
+      const filtered = tables.filter(t => {
+        const matchQuery = !q || t.name.toLowerCase().includes(q) || t.area.toLowerCase().includes(q);
+        const matchArea = areaFilter === 'semua' || t.area === areaFilter;
+        const matchStatus = statusFilter === 'semua'
+          || (statusFilter === 'terisi' && t.occupied)
+          || (statusFilter === 'kosong' && !t.occupied && t.active)
+          || (statusFilter === 'nonaktif' && !t.active);
+        return matchQuery && matchArea && matchStatus;
+      });
+
+      const grid = document.getElementById('tables-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">qr_code_2</span>
+            <p class="font-title text-title-md text-light-on-surface">Tidak ada meja yang cocok</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Ubah filter atau buat QR meja baru di panel kiri.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const statusBadge = !t.active
+          ? `<span class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">QR Nonaktif</span>`
+          : t.occupied
+            ? `<span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Terisi • ${t.orderId}</span>`
+            : `<span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Kosong</span>`;
+
+        const toggleClass = t.active
+          ? 'bg-light-secondary text-light-on-secondary'
+          : 'bg-light-primary text-light-on-primary';
+
+        const cardBg = t.active
+          ? 'bg-light-surface-container-lowest'
+          : 'bg-light-surface-container-low';
+
+        return `
+          <article class="h-full ${cardBg} border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">${t.name}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">${t.area} • ${t.seats} Kursi</p>
+              </div>
+              ${statusBadge}
+            </header>
+
+            <div class="flex items-center gap-gutter-md bg-light-surface-container-low rounded-md p-gutter-sm border border-light-outline-variant">
+              <div class="bg-light-surface-container-lowest p-gutter-xs rounded-sm border border-light-outline-variant shrink-0">
+                ${buildQrSvg(parseInt(t.code, 10) || t.id, 72)}
+              </div>
+              <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">?meja=${t.code}&amp;mode=${t.mode}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">${t.scans} scan hari ini</span>
+                <button type="button" onclick="toggleQrActive(${t.id})" class="self-start px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${toggleClass} transition-colors duration-state-change">
+                  ${t.active ? 'QR Aktif' : 'Aktifkan QR'}
+                </button>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm">
+              <button type="button" onclick="openPreviewModal(${t.id})" class="flex-1 px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change">
+                Pratinjau QR
+              </button>
+              <a href="../portal-customer-menu/PortalCustomerMenu.html?meja=${encodeURIComponent(t.code)}" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                <span>Buka Menu</span>
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+        `;
+      }).join('');
+    }
+
+    renderTables();
+  </script>
+
+
+</body></html>
